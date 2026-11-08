@@ -26,6 +26,13 @@ Persoonlijke targets: `local.mk` (niet in git). Apps later via `apps/*/app.mk`.
 - BACKLOG = index (korte regel + link); plan in `docs/work/specs/`.
 - Specs onder `docs/work/specs/`; research in `docs/research/`; opdracht in `docs/context/assignment.md`.
 
+## Elke beurt
+
+Aan het eind van de prompt, vóór je afrondt:
+
+- **Log** — `make log`. Vul `docs/work/logs/<vandaag>.md` aan met wat later nog telt: gedaan, mislukt + les, volgende stap. Eén kogel per feit, met backlog-item of bestand. Niets blijvends → geen regel. Bestaande kogels niet wissen.
+- **Besluit** — keuze die later werk bindt (scope, methode, architectuur, expliciet niet-doen)? `make adr t="besluit als zin"` en vul `docs/decisions/` volgens het sjabloon. `aanvaard` als de gebruiker het koos, anders `voorgesteld`. Link de ADR onder Gedaan. Geen ADR voor een fix, typo of vraag zonder keuze.
+
 ## Nooit
 
 - Electron als IDE-richting voor dit traject claimen.

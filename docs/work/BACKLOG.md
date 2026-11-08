@@ -9,14 +9,14 @@ Nieuw item op **Nu**: spec aanmaken onder `specs/<slug>.md` (sjabloon: `_templat
 
 | Item | Categorie | Status |
 |------|-----------|--------|
-| [Voorstel afronden](specs/voorstel.md) — OV-meter + testbed + HOGENT-tekst | research | open |
+| [Voorstel afronden](specs/voorstel.md) — formuliertekst na [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) | research | in uitvoering |
 
 ## Straks
 
 | Item | Categorie | Waarom later |
 |------|-----------|--------------|
-| Takenlijst v0 + orakel “relevant bestand” | research | Na goedgekeurd/ingesprek voorstel |
-| Condities I0–I2 op harness | lab | Platform in IDE_Agentic |
+| Takenlijst v0 op twee projectvormen + orakel “relevant bestand” | research | Na goedgekeurd/ingesprek voorstel |
+| Condities I0–I3 op harness | lab | Platform in IDE_Agentic |
 | Minimale pilot-runs | research | Na taken + condities |
 
 ## Geparkeerd
@@ -24,4 +24,4 @@ Nieuw item op **Nu**: spec aanmaken onder `specs/<slug>.md` (sjabloon: `_templat
 | Item | Categorie | Wacht op |
 |------|-----------|----------|
 | IDE-base A4-score (Zed/Lapce/Helix/Neovim/Kate) | lab | Leeft in IDE_Agentic; hier alleen tracken |
-| I3 semantic-conditie | research | Eerst I0–I2; alleen als vervolg |
+| Vendor- of modelvergelijking | research | Eén model eerst; [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) |

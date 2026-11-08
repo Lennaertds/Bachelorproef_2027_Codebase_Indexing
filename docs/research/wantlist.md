@@ -5,7 +5,8 @@
 
 | Wat | Waarom | Status |
 |-----|--------|--------|
-| 2–3 classic/recente **code search**-papers (exact, BM25, neural) | Literatuurvoorstel | open |
+| B6 en B7 uitlezen; daarna I3 kiezen (embedding-retrieval of repo-map) | Vierde zoeklaag in [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) | open |
+| 2–3 classic/recente **code search**-papers (exact, BM25, neural) | Literatuurvoorstel, naast B6/B7 | open |
 | Korte privacy-bron lokale index vs cloud embeddings | Probleemstelling | open |
-| HOGENT richtlijnenbundel BP + `rm-proposal-nl` eisen | Vorm voorstel | open |
+| HOGENT richtlijnenbundel + rubric ontvankelijkheid (briefing en tijdslijn liggen in `docs/`) | Vorm voorstel | deels |
 | Pi / DeepSeek Harness docs (alleen platform) | Lab-keuze, geen indexing-claim | open |

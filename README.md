@@ -13,8 +13,8 @@ Recentere keuzes in deze repo winnen van oudere notities elders.
 |--|--|
 | **Domein** | Project-Understanding / codebase indexing voor AI-codeeragents |
 | **Artefact** | Lokale exact/regex-first discovery-laag als agent-tools |
-| **Primary metric** | Navigatie-efficiëntie (tokens secundair; slaagkans controle) |
-| **Platform** | Non-Electron IDE-host + hergebruikte harness; geen DeepInfer |
+| **Primary metric** | Tokens per geslaagde taak (slaagkans controle; uitsplitsing per onderdeel) |
+| **Platform** | Vaste harness + één eigen API-model; geen Cursor-agent als meetopstelling |
 
 ## Docs
 
