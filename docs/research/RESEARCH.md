@@ -47,7 +47,7 @@ Protocolvorm naar Agent_Engineering `meten/` (taken vóór variants vastleggen, 
 |-----------|--------|
 | Taken | ±6 onderhoudstaken per projectvorm; orakel + acceptatietest; taken vast vóór de condities |
 | Testbed | Twee projectvormen: klein enkelvoudig, en groter met meerdere packages. GymFreak is geen alleenspraak voor “representatief” |
-| Harness | Vast. Host in `IDE_Agentic`. OS, vensterbeheer en IDE-schil zijn geen factor |
+| Harness | Vast, één scaffold (§81, §82: die kan tokens per opgeloste taak domineren). Host in `IDE_Agentic`. OS, vensterbeheer en IDE-schil zijn geen factor |
 | Model | Eén model, eigen API-sleutel, usage per call. Geen Cursor-agent als meetopstelling. Geen vendor-rooster |
 | Runs | ≥3 per taak×conditie×projectvorm, gemengde volgorde. Ordegrootte 2×6×4×3 = 144 |
 
@@ -58,7 +58,7 @@ Protocolvorm naar Agent_Engineering `meten/` (taken vóór variants vastleggen, 
 | **I0** | Geen zoektools (read/list) |
 | **I1** | Standaard `rg`/grep via shell |
 | **I2** | Eigen indexed exact/regex-first tools (**artefact**) |
-| **I3** | Eén on-demand alternatief: embedding of graaftool. Geen repo-map in de prompt (§145) en geen LSP-tegen-grep als hoofdvraag (§154) |
+| **I3** | Eén on-demand alternatief: embedding of graaftool. Geen repo-map in de prompt (§158) en geen LSP-tegen-grep als hoofdvraag (§154) |
 
 ### Metrieken — hiërarchie
 
@@ -81,40 +81,73 @@ Eén hoofdeffect. De uitsplitsing is analyse op dezelfde runs, geen tweede claim
 | B | Gereputeerde engineering-studie / herhaalbare eval | Mag steunen met vermelding |
 | C | Vendor-docs, blogs, forum | Context/hypothese; niet alleen bewijs |
 
+## Gekozen bronnen
+
+De § hieronder zijn die in Agent_Engineering `bron/bronnen.md` na de hernummering van 9 nov. §143–§148 zijn andere onderwerpen. §20 (AGENTS.md-ablatie) hoort niet bij deze onderzoeksvraag.
+
+| § | Wat ze voor deze proef doet |
+|---|------------------------------|
+| §156 | Takenprotocol: issue + repo → patch die tests haalt. Geen zoeklaag. |
+| §19 | Zoekinterface tegen een kale shell; kost naast slaagkans. Geen exacte index als tool. |
+| §158 | Tokenkost is gemeten. Vaste repo-map (§16), outputcompressie en semantische navigatie slaan per repository om. De paper zelf is een controller. |
+| §173 | Abstract: ongeveer de helft van het budget zit in lokalisatie vóór de edit. |
+| §175 | Dezelfde taak kan meer dan 10× in tokens schelen. Steunt ≥3 runs. |
+| §81, §82 | De harness kan de uitslag en de rekening dragen (tot 40× tokens per opgeloste taak op Terminal-Bench Pro). Daarom één vaste harness. |
+| §69 | Lokaal exact/regex-indexeren als productpad. Niveau C: analogie voor I2, en lokaal in plaats van upload. |
+| §70 | Semantisch zoeken: +12,5% accuracy offline, geen tokenprotocol. Niveau C, historisch naast §69. |
+| §159 | Grep, embeddings en een graaf, op lokalisatie-accuraatheid. |
+| §149 | Tokens én F1 op zoekprobes. Afgepaste grep wint op F1. Een probe is geen onderhoudstaak. |
+| §154 | Tokens-to-success. LSP tegen grep; die vergelijking niet als hoofdvraag. |
+| §150 | Aparte explorer die zelf grep, glob en read gebruikt. |
+| §151 | Getrainde retriever vóór een bevroren agent. |
+| §157 | Lokalisatie als fase buiten de agentlus. |
+| §160 | Op SWE-bench Verified volstond grep voor de slaagkans. Geen tokenprotocol. Niveau B/C. |
+| §162 | Ongeveer een derde minder API-tokens dan grep, op zoekvragen, met een apart zoekmodel. Geen patch. |
+| §16 | Repo-map in de prompt. Al een arm in §158. Geen I3. |
+
+Abstracts gelezen, met cijfers in [kernbronnen.md](kernbronnen.md): §156, §158, §159, §167, §168, §170, §173, §175, §81, §82. §170 meet al een structurele index aan of uit op resolve en kost; de vier lagen en de tokenuitsplitsing zitten daar niet in. §163 (*Is Grep All You Need?*) staat hier alleen als weekoverzicht; de PDF ontbreekt.
+
+Context, geen alleenstaand bewijs: §152, §153, §155, §161, §164, §165. §164 geeft een volgorde (ripgrep, dan structuur, embeddings laatst) als hypothese voor de lagen.
+
+Buiten de OV: §20, §71, §143–§148, §166, §169, §171, §172, §174 en §176–§192. §71 is de oude server-side embedding-pijplijn; §69 dekt het lokale pad.
+
 ## Kaart van `research/`
 
 - [bronnen.md](bronnen.md) — Verwijzing; de teksten zijn `§n` in Agent_Engineering `bron/bronnen.md`
+- [kernbronnen.md](kernbronnen.md) — Abstracts: waarop steunen, wat niet uitwerken
 - [wantlist.md](wantlist.md) — Nog te verwerven / te lezen
 - `experiments/` — Later: één verslag per experimentrun (`YYYY-MM-DD-<slug>.md`)
 
 ## Overwegingen (9 nov 2026)
 
-De uitleg van de bronnen staat in Agent_Engineering `bron/bronnen.md` §148–§155. Hier telt alleen wat ze voor deze proef doen.
+De uitleg van de zoeklaag-reeks staat in Agent_Engineering `bron/bronnen.md` §149–§155; de papers zelf staan op §156–§162. Hier telt alleen wat ze voor deze proef doen.
 
-Een kaart (§148, §153) mag een claim aanwijzen en hem niet dragen. De percentages daarin komen uit benches die iets anders meten: slaagkans, retrieval-rank, of tokens van een zoekprobe. Citeren doen we vanuit de § van de meting zelf.
+Een kaart (§153, §161) mag een claim aanwijzen en hem niet dragen. De percentages daarin komen uit benches die iets anders meten: slaagkans, retrieval-rank, of tokens van een zoekprobe. Citeren doen we vanuit de § van de meting zelf.
 
 Een tokencijfer telt alleen naast een juistheid. Xu (§154) noemt dat tokens-to-success: eerder falen is geen besparing. De forumdraad (§152) liet 75–82% “winst” zien zonder recall, en de auteur trok dat zelf in als resultaat. Sverklo (§149) zet beide in één tabel en dan wint afgepaste grep op F1, en op tokens per juist antwoord ligt grep (165) naast de graaf (203).
 
 De auteur van de tool telt minder zwaar dan een paper die de tool niet verkoopt. Sverklo en de Jevgrep-posts (§155) zijn daarom context. De 30% van Jevgrep blijft liggen tot de tabel gelezen is: de titel zegt dat één taak 92% van die winst draagt.
 
-Een ingreep die het zoeken oplost zonder de zoeklaag te vergelijken, is geen antwoord op de hoofdvraag. Dat zijn de controller (§145), de aparte explorer die zelf grep gebruikt (§150), de getrainde retriever vóór een bevroren agent (§151) en de LSP-tegen-grep-studie (§154).
+Een ingreep die het zoeken oplost zonder de zoeklaag te vergelijken, is geen antwoord op de hoofdvraag. Dat zijn de controller (§158), de aparte explorer die zelf grep gebruikt (§150), de getrainde retriever vóór een bevroren agent (§151) en de LSP-tegen-grep-studie (§154).
 
 ## Nieuwe info
 
-Wat deze ronde toevoegt aan §19 en §143–§147:
+Wat de eerdere ronde toevoegt aan §19, §156, §158 en §159:
 
 - Juistheid kan gelijk zijn terwijl de rekening uit elkaar loopt. De blog §153 geeft een 150-cel vergelijking door waarin grep, tree-sitter en LSP bijna gelijk scoren op grounding (0,97) en completeness (0,99), en grep op de zwaarste trede ongeveer 2,8× zoveel context verbruikt als tree-sitter.
 - Op lokalisatie met een symboolnaam maakt een language server de rekening duurder (+6% en +118% op twee modellen) en laat een vrije agent hem links liggen. Op “vind elke aanroep” pakt die agent hem ongeveer de helft van de keren, koopt precisie, en bespaart nog steeds geen tokens (§154).
 - Semantische referenties missen commentaar en strings. Een rename die door tests wordt gescoord, lost grep foutloos op waar een locatie-only LSP driekwart faalt (§154). Een exacte index moet die tekstuele treffers dus niet wegdefiniëren.
 - Een graaf die volgens zichzelf compleet is, mist dynamische aanroepen. Het orakel mag geen tweede wandeling over diezelfde graaf zijn. Die gevallen horen in een aparte emmer (§152).
 - Op zoekprobes is een afgepaste grep een sterke arm, niet een zwakke baseline (§149). De vierde laag moet dat kunnen verliezen.
-- Een vaste laag wint niet op elke repo. §145 zag per repository besparing én meerprijs. Deelvraag 3 (zelfde volgorde op beide projectvormen?) is daarmee een verwacht antwoord, geen bijzaak.
+- Een vaste laag wint niet op elke repo. §158 zag per repository besparing én meerprijs. Deelvraag 3 (zelfde volgorde op beide projectvormen?) is daarmee een verwacht antwoord, geen bijzaak.
 
 ## Conclusie
 
 Het probleem is echt: een coding agent betaalt tokens om de plek te vinden vóór de patch. Het is niet onopgelost in het algemeen. Controller, explorer, retriever en — op sommige taken — grep zelf hebben daar al een antwoord op, elk met een andere ingreep.
 
-Onopgelost blijft de vergelijking die [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) vastzette: één agentlus, geen zoektool tegen live grep tegen een exact/regex-index die de agent zelf aanroept tegen één on-demand embedding of graaftool, met tokens per geslaagde onderhoudstaak, op twee projectvormen en één model. Zoekprobes alleen zouden §149 overdoen. LSP tegen grep zou §154 overdoen. Een repo-map in de prompt zou §145 overdoen.
+Onopgelost blijft de vergelijking die [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) vastzette: één agentlus, geen zoektool tegen live grep tegen een exact/regex-index die de agent zelf aanroept tegen één on-demand embedding of graaftool, met tokens per geslaagde onderhoudstaak, op twee projectvormen en één model. Zoekprobes alleen zouden §149 overdoen. LSP tegen grep zou §154 overdoen. Een repo-map in de prompt zou §158 overdoen. Lokalisatie buiten de lus zou §157 overdoen, slaagkans zonder tokenprotocol §160, en tokens op zoekvragen §162.
+
+§170 heeft een deel daarvan al gemeten: één harness, één model, een structurele index (semantisch + lexicaal + call-graph) aan of uit, met hogere lokalisatie en slaagkans en geen hogere kost per cel. De grep-arm is daar een andere harness, en de index is geen exact/regex-tool. De vier lagen in dezelfde lus en de uitsplitsing van de tokens blijven open. Cijfers en grenzen: [kernbronnen.md](kernbronnen.md). §81 en §82 houden de harness buiten de factoren.
 
 De hoofdvraag en de deelvragen blijven. De methode krijgt er drie grenzen bij: de controle is slaagkans, niet een syntaxcheck van de index; dynamische aanroepen scoren apart; I3 is een tool die de agent aanroept, geen tweede model en geen language server.
 
@@ -123,6 +156,6 @@ De hoofdvraag en de deelvragen blijven. De methode krijgt er drie grenzen bij: d
 - [x] Primaire meter: tokens per geslaagde taak; slaagkans controle ([ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md))
 - [x] Afbakening: vier zoeklagen, twee projectvormen, één model; geen OS/IDE/vendor/context-window als factor
 - [ ] Welke twee repo’s
-- [ ] I3: on-demand embedding of graaftool. Geen repo-map in de prompt (al gemeten in §145, inconsistent)
+- [ ] I3: on-demand embedding of graaftool. Geen repo-map in de prompt (al gemeten in §158, inconsistent)
 - [ ] Welk model, zodra er een eigen API-sleutel is
 - [ ] Harness-kandidaat (implementatie; geen tweede OV)

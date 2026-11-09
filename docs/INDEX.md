@@ -12,6 +12,7 @@
 
 - [RESEARCH.md](research/RESEARCH.md) — OV, deelvragen, methode, metrieken, open keuzes
 - [bronnen.md](research/bronnen.md) — Verwijzing naar Agent_Engineering `bron/bronnen.md`
+- [kernbronnen.md](research/kernbronnen.md) — Abstracts: waarop steunen, wat niet uitwerken
 - [wantlist.md](research/wantlist.md) — Nog te verwerven
 - `research/experiments/` — Later: experimentverslagen
 

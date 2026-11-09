@@ -5,8 +5,8 @@
 
 | Wat | Waarom | Status |
 |-----|--------|--------|
-| §19, §145, §146 en §150 volledig uitlezen | Naburige oplossingen (controller, explorer, graaf-probe); onze arm blijft de zoeklaag op een onderhoudstaak | open |
-| 2–3 classic/recente **code search**-papers (exact, BM25, neural) | Literatuurvoorstel, naast §19 en §144 | open |
-| Korte privacy-bron lokale index vs cloud embeddings | Probleemstelling | open |
+| §19 en §154 volledig; §156, §158 en §170 voorbij de abstract | Abstracts in [kernbronnen.md](kernbronnen.md). SWE-agent en Xu nog niet opnieuw geopend | open |
+| §163 (PDF) | *Is Grep All You Need?* — alleen een weekoverzicht, geen PDF | open |
+| Privacy lokaal vs cloud-embeddings | §69 (lokaal, geen upload) en §71 (server-embeddings) dekken dit op niveau C | deels |
 | HOGENT richtlijnenbundel + rubric ontvankelijkheid (briefing en tijdslijn liggen in `docs/`) | Vorm voorstel | deels |
 | Pi / DeepSeek Harness docs (alleen platform) | Lab-keuze, geen indexing-claim | open |
