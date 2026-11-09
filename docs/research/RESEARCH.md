@@ -6,11 +6,11 @@
 
 ## Onderzoeksvragen
 
-Vastgezet in [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) (2026-11-08, voorlopig voor het onderzoeksidee).
+Vastgezet in [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) en aangescherpt in [ADR 0007](../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md).
 
 **Hoofd:**
 
-> In welke mate verlaagt de keuze van zoeklaag (geen zoektools, grep via de shell, een lokale exact/regex-index, of één retrieval-alternatief) het tokenverbruik per geslaagde onderhoudstaak van een AI-codeeragent, op twee vaste projectvormen en één vast model, zonder dat de slaagkans daalt?
+> In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vier zoeklagen (geen zoektools, grep via de shell, een lokale exact/regex-index, on-demand embedding search), op twee vaste projectvormen en één vast model? Een verschil telt als de laag goedkoper is terwijl de slaagkans in dezelfde band blijft.
 
 **Deelvragen — probleemdomein:**
 
@@ -20,8 +20,8 @@ Vastgezet in [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklag
 **Deelvragen — oplossingsdomein:**
 
 1. Hoe verschilt het tokenverbruik per geslaagde taak tussen de vier zoeklagen?
-2. Blijft de slaagkans bij de eigen index minstens op het niveau van de andere lagen?
-3. Welk token-onderdeel verkleint welke laag, en is die volgorde dezelfde op beide projectvormen?
+2. Blijft de slaagkans van de lagen met een zoektool in dezelfde band? De laag zonder zoektool is de vloer en hoeft die band niet te halen.
+3. Welk token-onderdeel verschilt per laag, en is die volgorde dezelfde op beide projectvormen? Dat blijft een beschrijving.
 
 **Titelrichtingen:**
 
@@ -45,11 +45,12 @@ Protocolvorm naar Agent_Engineering `meten/` (taken vóór variants vastleggen, 
 
 | Onderdeel | Keuze |
 |-----------|--------|
-| Taken | ±6 onderhoudstaken per projectvorm; orakel + acceptatietest; taken vast vóór de condities |
-| Testbed | Twee projectvormen: klein enkelvoudig, en groter met meerdere packages. GymFreak is geen alleenspraak voor “representatief” |
-| Harness | Vast, één scaffold (§81, §82: die kan tokens per opgeloste taak domineren). Host in `IDE_Agentic`. OS, vensterbeheer en IDE-schil zijn geen factor |
-| Model | Eén model, eigen API-sleutel, usage per call. Geen Cursor-agent als meetopstelling. Geen vendor-rooster |
-| Runs | ≥3 per taak×conditie×projectvorm, gemengde volgorde. Ordegrootte 2×6×4×3 = 144 |
+| Taken | Twee publieke repo’s die we niet zelf schreven, vaste commit, bestaande testsuite. ±6 taken per vorm, gemengd enkel bestand en meerdere bestanden (geen extra arm). Gouden patch en falende test vast vóór de eerste agentrun |
+| Testbed | Twee projectvormen: klein enkelvoudig, en groter met meerdere packages. 144 runs zijn een casus, geen steekproef van alle software |
+| Harness | Vast en dun, één scaffold (§81, §82). Host in `IDE_Agentic`. Werkomgeving en contextvenster blijven vast. Elke laag levert pad, regel en fragment, met dezelfde lengtecap |
+| Model | Eén redeneermodel, eigen API-sleutel, usage per call. Het embeddingmodel is bevroren infrastructuur en weegt elke run hetzelfde. Geen vendor-rooster |
+| Runs | ≥3 per taak×conditie×projectvorm, gemengde volgorde. Ordegrootte 2×6×4×3 = 144. Per taak: mediaan, spreiding, en hoe vaak het maximum aantal toolcalls geraakt wordt. Dat maximum ligt vast. Geen significantietoets over alle software |
+| Pilot | Eerst één repo, twee taken, vier lagen: tokenlog, of de index als tool antwoordt, en de kost van één run |
 
 ### Condities
 
@@ -58,7 +59,7 @@ Protocolvorm naar Agent_Engineering `meten/` (taken vóór variants vastleggen, 
 | **I0** | Geen zoektools (read/list) |
 | **I1** | Standaard `rg`/grep via shell |
 | **I2** | Eigen indexed exact/regex-first tools (**artefact**) |
-| **I3** | Eén on-demand alternatief: embedding of graaftool. Geen repo-map in de prompt (§158) en geen LSP-tegen-grep als hoofdvraag (§154) |
+| **I3** | On-demand embedding search, door de agent aangeroepen ([ADR 0006](../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md)). Zelfde uitvoervorm als de andere lagen. Een codegraaf wordt niet gedraaid. Geen repo-map in de prompt (§158) en geen LSP-tegen-grep als hoofdvraag (§154) |
 
 ### Metrieken — hiërarchie
 
@@ -66,9 +67,9 @@ Eén hoofdeffect. De uitsplitsing is analyse op dezelfde runs, geen tweede claim
 
 | Rol | Metriek | Rol in claim |
 |-----|---------|--------------|
-| **Primair** | Tokens per geslaagde taak | Hoofdeffect |
-| **Analyse** | Aandeel per onderdeel: systeemprompt, geschiedenis, zoek-uitvoer, file-reads, tekst van de wijziging | Verklaart waar de laag snijdt |
-| **Controle** | Slaagkans (acceptatietest + check) | Mag niet dalen |
+| **Primair** | Tokens per geslaagde taak: som van alle tokens van alle runs, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller ([ADR 0007](../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md)) | Hoofdeffect |
+| **Analyse** | Aandeel per onderdeel: systeemprompt, geschiedenis, zoek-uitvoer, file-reads, tekst van de wijziging. Alleen als de harness elk stuk vóór de call logt. Anders blijven deelvragen 1 en 3 van de verdeling beperkt tot wat scheidbaar is | Verklaart waar de laag snijdt |
+| **Controle** | Slaagkans in dezelfde band. De band krijgt een getal na de pilot. I0 is de vloer en hoeft de band niet te halen | Een lagere rekening telt alleen binnen die band |
 | **Toelichting** | Stappen tot eerste relevante bestand | Mechanisme, geen hoofdmeter |
 
 **Open:** “relevant bestand” = overlap met orakelpaden, alleen voor de toelichtende meter.
@@ -145,17 +146,18 @@ Wat de eerdere ronde toevoegt aan §19, §156, §158 en §159:
 
 Het probleem is echt: een coding agent betaalt tokens om de plek te vinden vóór de patch. Het is niet onopgelost in het algemeen. Controller, explorer, retriever en — op sommige taken — grep zelf hebben daar al een antwoord op, elk met een andere ingreep.
 
-Onopgelost blijft de vergelijking die [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) vastzette: één agentlus, geen zoektool tegen live grep tegen een exact/regex-index die de agent zelf aanroept tegen één on-demand embedding of graaftool, met tokens per geslaagde onderhoudstaak, op twee projectvormen en één model. Zoekprobes alleen zouden §149 overdoen. LSP tegen grep zou §154 overdoen. Een repo-map in de prompt zou §158 overdoen. Lokalisatie buiten de lus zou §157 overdoen, slaagkans zonder tokenprotocol §160, en tokens op zoekvragen §162.
+Onopgelost blijft de vergelijking die [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) vastzette: één agentlus, geen zoektool tegen live grep tegen een exact/regex-index die de agent zelf aanroept tegen on-demand embedding search, met tokens per geslaagde onderhoudstaak, op twee projectvormen en één model. Zoekprobes alleen zouden §149 overdoen. LSP tegen grep zou §154 overdoen. Een repo-map in de prompt zou §158 overdoen. Lokalisatie buiten de lus zou §157 overdoen, slaagkans zonder tokenprotocol §160, en tokens op zoekvragen §162.
 
 §170 heeft een deel daarvan al gemeten: één harness, één model, een structurele index (semantisch + lexicaal + call-graph) aan of uit, met hogere lokalisatie en slaagkans en geen hogere kost per cel. De grep-arm is daar een andere harness, en de index is geen exact/regex-tool. De vier lagen in dezelfde lus en de uitsplitsing van de tokens blijven open. Cijfers en grenzen: [kernbronnen.md](kernbronnen.md). §81 en §82 houden de harness buiten de factoren.
 
-De hoofdvraag en de deelvragen blijven. De methode krijgt er drie grenzen bij: de controle is slaagkans, niet een syntaxcheck van de index; dynamische aanroepen scoren apart; I3 is een tool die de agent aanroept, geen tweede model en geen language server.
+De hoofdvraag meet een verschil, geen verplichte daling. De controle is een slaagkansband, niet een syntaxcheck van de index. I0 is de vloer. Dynamische aanroepen scoren apart. I3 is een bevroren embedding-bibliotheek die de agent aanroept, geen tweede redeneermodel en geen language server.
 
 ## Open keuzes (namen, geen nieuwe as)
 
-- [x] Primaire meter: tokens per geslaagde taak; slaagkans controle ([ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md))
-- [x] Afbakening: vier zoeklagen, twee projectvormen, één model; geen OS/IDE/vendor/context-window als factor
-- [ ] Welke twee repo’s
-- [ ] I3: on-demand embedding of graaftool. Geen repo-map in de prompt (al gemeten in §158, inconsistent)
-- [ ] Welk model, zodra er een eigen API-sleutel is
+- [x] Primaire meter: alle tokens gedeeld door het aantal geslaagde runs; slaagkansband na de pilot ([ADR 0007](../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md))
+- [x] Afbakening: vier zoeklagen, twee projectvormen, één redeneermodel; werkomgeving en contextvenster vast
+- [ ] Welke twee publieke repo’s, vóór de eerste meetrun en vóór 11 december
+- [x] I3: on-demand embedding search ([ADR 0006](../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md)). Bibliotheek nog open. Een codegraaf wordt niet gedraaid
+- [ ] Welk redeneermodel en welke plafondprijs, zodra er een eigen API-sleutel is
+- [ ] Tests, timeout en maximum aantal toolcalls
 - [ ] Harness-kandidaat (implementatie; geen tweede OV)

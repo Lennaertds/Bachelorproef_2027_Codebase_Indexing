@@ -15,7 +15,7 @@ AI-codeeragents besteden een groot deel van hun tokens aan codebase-discovery: v
 ## Doel en wat succes is
 
 - Scherpe, haalbare onderzoeksvraag + methode in het HOGENT-voorstel.
-- Artefact: lokale exact/regex-first zoeklaag als agent-tools, vergeleken met geen zoektools, shell-grep en één retrieval-alternatief (I0–I3).
+- Artefact: lokale exact/regex-first zoeklaag als agent-tools, vergeleken met geen zoektools, shell-grep en on-demand embedding search (I0–I3, [ADR 0006](../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md)).
 - Bijdrage = die laag + een herhaalbaar protocol op twee projectvormen en één model. Geen “wint van Cursor”, geen modelscore.
 
 ## Scope

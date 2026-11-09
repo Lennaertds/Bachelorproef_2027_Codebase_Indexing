@@ -14,7 +14,7 @@ Eerst het Forms-formulier **[BP 26-27 jaarvak] Onderzoeksidee** (inleveren 12 no
 
 ## Scope
 
-- **In:** resterende namen (twee repo’s, soort I3, model); antwoorden op alle formuliervelden; voorsteltekst (markdown of LaTeX-sjabloon); §19, §156, §158 en §170 uitlezen
+- **In:** resterende namen (twee repo’s, model); antwoorden op alle formuliervelden; voorsteltekst (markdown of LaTeX-sjabloon); §19, §156, §158 en §170 uitlezen. I3 is on-demand embedding search ([ADR 0006](../../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md))
 - **Buiten scope:** IDE-fork kiezen, harness bouwen, experimentruns, vendor-vergelijking, OS/IDE als factor
 
 ## Raakvlakken
@@ -26,7 +26,7 @@ Eerst het Forms-formulier **[BP 26-27 jaarvak] Onderzoeksidee** (inleveren 12 no
 
 ## Slices
 
-1. Open keuzes RESEARCH: meter en afbakening vast (ADR 0002). Nog: twee repo’s, soort I3, modelnaam
+1. Open keuzes RESEARCH: meter en afbakening vast (ADR 0002). I3 is on-demand embedding search (ADR 0006). Nog: twee repo’s en modelnaam — in het formulier als methodekeuze, niet als blokkade voor 12/11
 2. Bronnenkern + 2–3 code-search hits uit wantlist (of bewust “later” markeren)
 3. Antwoorden op alle velden — werkversie hieronder; plaktekst in `deliverables/` pas na akkoord
 4. Voorsteltekst in `deliverables/` of LaTeX-clone volgens HOGENT-sjabloon
@@ -47,29 +47,32 @@ Eerst het Forms-formulier **[BP 26-27 jaarvak] Onderzoeksidee** (inleveren 12 no
   - [ ] 8. Specialisatie waaronder het idee valt
 - [ ] Deze BACKLOG-regel → klaar / weg
 
-## Werkversie formulier (8 nov 2026)
+## Werkversie formulier (9 nov 2026)
 
-Volgt [ADR 0002](../../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md). Plakklare versie gaat naar `docs/deliverables/` zodra de open namen (repo’s, soort I3, model) ingevuld zijn of bewust als “wordt vastgelegd in de methode” blijven staan.
+Volgt [ADR 0002](../../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md), [ADR 0006](../../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md) en [ADR 0007](../../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md). Dit is de tekst voor de promotor. Interne paragraafnummers blijven in [kernbronnen.md](../../research/kernbronnen.md). Plaktekst in `docs/deliverables/` volgt na akkoord.
 
 ### 1. Probleembeschrijving
 
-AI-codeeragents die een bestaande codebase moeten onderhouden, besteden een groot deel van hun tokens aan discovery: welk bestand hoort bij de taak, nog vóór de wijziging zelf. In het werkveld staan drie vaste zoeklagen naast elkaar: live grep, een structuurkaart van symbolen, en embedding- of graafzoeken. Li e.a. (TokenEconomizer, 2026) tonen dat die kost reëel is en dat een vaste repo-map of semantische navigatie hem niet consistent verlaagt: op de ene repository daalt de rekening, op de andere stijgt ze. Hun oplossing is een adaptieve controller, geen keuze van zoeklaag. Een gecontroleerde vergelijking van geen zoektool, live grep, een exact/regex-index die de agent zelf aanroept, en één on-demand embedding of graaftool, met tokens per geslaagde taak, ontbreekt.
+AI-codeeragents die een bestaande codebase moeten onderhouden, besteden een groot deel van hun tokens aan discovery: welk bestand hoort bij de taak, nog vóór de wijziging zelf. Tamoyan e.a. (SHERLOC, 2026) meten dat ongeveer de helft van de interactie, en meer dan 320 000 tokens, zit vóór de eerste patch. Li e.a. (TokenEconomizer, 2026) tonen dat die kost reëel is en dat een vaste repo-map of semantische navigatie hem niet consistent verlaagt: op de ene repository daalt de rekening, op de andere stijgt ze. Hun oplossing is een adaptieve controller, geen keuze van zoeklaag.
 
-De casus is zelf uit te voeren, op een vaste harness en één model dat via een eigen API-sleutel wordt aangeroepen. Twee projectvormen: een kleine enkelvoudige repo en een grotere met meerdere packages. Vier zoeklagen op dezelfde taken: alleen lezen en listen, grep via de shell, een eigen exact/regex-index, en één retrieval-alternatief uit de literatuur. Primaire uitkomst is het tokenverbruik per geslaagde taak. Dezelfde runs worden uitgesplitst naar systeemprompt, geschiedenis, zoek-uitvoer, file-reads en de tekst van de wijziging. Slaagkans is de controle en mag niet dalen.
+Bhola e.a. (2026) komen het dichtst bij een vergelijking van zoekhulpen. In één harness en één model stijgen lokalisatie en slaagkans. De kost per cel verschilt niet significant; de kost per geslaagde taak ligt daar lager. De vergelijking met een grep-harness is een andere harness, en dat kostverschil is niet significant. Wat ontbreekt, blijft een vergelijking van vier lagen in dezelfde lus, met een exact/regex-index als eigen tool en een uitsplitsing van de tokens.
 
-Besturingssysteem, vensterbeheer, de IDE-schil en de context window blijven vast. Een vergelijking over modelvendors hoort niet in dit idee: daarvoor ontbreekt de toegang, en bestaande benches meten een andere scaffold.
+Tokenverbruik per geslaagde taak is de som van alle tokens van alle runs, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller. De harness stelt elk bericht zelf samen en logt per call de tokens van systeemprompt, geschiedenis, zoekuitvoer, file-reads en patchtekst. Lukt die logging in de pilot niet, dan blijven de vragen over de verdeling beperkt tot wat scheidbaar is, en de hoofdvraag blijft op het totaal.
+
+Het artefact is die exact/regex-index als tool in een vaste, dunne agentlus. Het retrieval-alternatief is on-demand embedding search: één bestaande bibliotheek achter dezelfde uitvoervorm (pad, regel, fragment, zelfde lengtecap), geen tweede redeneermodel. Het embeddingmodel is bevroren infrastructuur en weegt op elke run hetzelfde. Een codegraaf wordt niet gedraaid.
+
+De casus is zelf uit te voeren, op één redeneermodel via een eigen API-sleutel. Twee projectvormen: een kleine enkelvoudige repo en een grotere met meerdere packages, elk ongeveer zes taken, gemengd enkel bestand en meerdere bestanden. De concrete repo’s, de bibliotheek en de modelnaam liggen vast vóór de eerste meetrun. De werkomgeving en het contextvenster blijven vast. Eerst een pilot van één repo, twee taken en vier lagen. Het rooster van 144 runs is daarna een casus op die twee repo’s, geen steekproef van alle software.
 
 ### 2. Bronnen die de nood aan dit onderzoek staven
 
-- Li e.a., TokenEconomizer (2026, §158). De tokenkost van coding agents is gemeten. Vaste zoekhulpen (repo-map, semantische navigatie) verlagen die kost niet consistent per repository. De paper lost dat op met een andere ingreep.
-- Jimenez e.a., SWE-bench (2024, §156). Repository-level onderhoudstaken waarop een agent de juiste plek in een echte codebase moet vinden.
-- Yang e.a., SWE-agent (2024, §19) en Bellam (2026, §159). De eerste varieert de vorm van zoekoutput en meet kost naast slaagkans. De tweede vergelijkt grep, embeddings en een codegraaf, maar op lokalisatie-accuraatheid, niet op tokens per geslaagde taak.
-- Groshin, Sverklo (2026, §149) koppelt tokens aan F1, maar op zoekprobes: afgepaste grep wint daar op trefzekerheid. Zhang e.a., FastContext (2026, §150) halen tokens weg met een aparte explorer die zelf ook alleen grep en read gebruikt. Geen van beide vergelijkt een exacte index op een voltooide onderhoudstaak.
-- Tamoyan e.a., SHERLOC (§173, abstract): 48% van de interactie en meer dan 320k tokens vóór de eerste patch. Xia e.a., Agentless (§157) doen die lokalisatie buiten de agentlus. LightOn, ColGrep (§162) meten een tokenwinst op zoekvragen, met een apart zoekmodel, en stoppen vóór de patch. Bhola e.a. (§170, abstract) zetten een structurele index aan of uit in één harness: lokalisatie en slaagkans stijgen, de kost per cel niet. Hun grep-vergelijking is een andere harness. Een exact/regex-index als eigen tool, vier lagen in dezelfde lus, en een uitsplitsing van de tokens zitten daar niet in.
+- Tamoyan e.a., SHERLOC (2026). Ongeveer de helft van de interactie en meer dan 320 000 tokens gaan naar lokalisatie vóór de eerste patch.
+- Li e.a., TokenEconomizer (2026). De tokenkost is gemeten. Een vaste repo-map of semantische navigatie verlaagt die kost niet consistent per repository. De paper lost dat op met een controller, niet met een keuze van zoeklaag.
+- Bhola e.a. (2026). In één harness stijgen lokalisatie en slaagkans. De kost per cel verschilt niet significant; de kost per geslaagde taak ligt daar lager. Tegen een grep-harness is het een andere harness, en dat kostverschil is niet significant. Vier lagen in dezelfde lus, een exact/regex-index als eigen tool, en een uitsplitsing van de tokens zitten er niet in.
+- Jimenez e.a., SWE-bench (2024). Repository-level onderhoudstaken: een issue plus een codebase, en een patch die de tests haalt. Dat is de taakvorm.
 
 ### 3. Hoofdonderzoeksvraag
 
-In welke mate verlaagt de keuze van zoeklaag (geen zoektools, grep via de shell, een lokale exact/regex-index, of één retrieval-alternatief) het tokenverbruik per geslaagde onderhoudstaak van een AI-codeeragent, op twee vaste projectvormen en één vast model, zonder dat de slaagkans daalt?
+In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vier zoeklagen (geen zoektools, grep via de shell, een lokale exact/regex-index, on-demand embedding search), op twee vaste projectvormen en één vast model? Een verschil telt als de laag goedkoper is terwijl de slaagkans in dezelfde band blijft.
 
 ### 4. Deelvragen probleemdomein
 
@@ -79,34 +82,38 @@ In welke mate verlaagt de keuze van zoeklaag (geen zoektools, grep via de shell,
 ### 5. Deelvragen oplossingsdomein
 
 1. Hoe verschilt het tokenverbruik per geslaagde taak tussen de vier zoeklagen?
-2. Blijft de slaagkans bij de eigen index minstens op het niveau van de andere lagen?
-3. Welk token-onderdeel verkleint welke laag, en is die volgorde dezelfde op beide projectvormen?
+2. Blijft de slaagkans van de lagen met een zoektool in dezelfde band? De laag zonder zoektool is de vloer en hoeft die band niet te halen.
+3. Welk token-onderdeel verschilt per laag, en is die volgorde dezelfde op beide projectvormen? Dat blijft een beschrijving.
 
-### 6. Twee bronnen bij het probleemdomein
+### 6. Bronnen bij het probleemdomein
 
-| Bron | Wat ze dekt | Status |
-|------|-------------|--------|
-| Li e.a., TokenEconomizer (2026, §158) | De kost is reëel; een vaste zoekhulp lost hem niet consistent op | Abstract en inleiding gelezen |
-| Jimenez e.a., SWE-bench (§156) | Repository-level taken als probleemsetting | Benoemd; paper nog uitlezen |
-| Tamoyan e.a., SHERLOC (§173) | Lokalisatie als kost vóór de edit | Abstract |
+| Bron | Wat ze dekt |
+|------|-------------|
+| Tamoyan e.a., SHERLOC (2026) | Ongeveer de helft van de interactie en meer dan 320 000 tokens zitten in lokalisatie vóór de edit |
+| Li e.a., TokenEconomizer (2026) | De kost is reëel; een vaste zoekhulp lost hem niet consistent op. De oplossing in de paper is een controller |
+| Jimenez e.a., SWE-bench (2024) | De taak is een echt issue in een bestaande repository, afgesloten door tests |
 
-### 7. Twee bronnen bij het oplossingsdomein
+### 7. Bronnen bij het oplossingsdomein
 
-| Bron | Wat ze dekt | Status |
-|------|-------------|--------|
-| Yang e.a., SWE-agent (§19) | Zoekinterface tegen shell-only; kost naast slaagkans. Geen exacte index als tool | Benoemd; nog volledig uitlezen |
-| Bellam (2026, §159) | Grep tegen embeddings tegen een codegraaf, op lokalisatie. Kandidaat voor de vierde laag | Abstract gelezen |
-| LightOn, ColGrep (§162) | Tokenwinst van een aparte zoekagent op zoekvragen, niet op een patch | Blog gelezen |
+| Bron | Wat ze dekt |
+|------|-------------|
+| Bhola e.a. (2026) | In één harness: hogere lokalisatie en slaagkans; kost per cel niet significant, kost per geslaagde taak lager. De grep-vergelijking is een andere harness |
+| Bellam (2026) | Grep, embeddings en een codegraaf, gemeten op lokalisatie. Geen tokens per geslaagde taak |
+| Yang e.a., SWE-agent (2024) | De vorm van de zoekuitvoer verandert slaagkans en kost. Geen exacte index als tool |
 
 ### 8. Specialisatie
 
-AI & Data Engineering.
+**AI & data engineer.**
 
-Het keuzelabel op het formulier staat niet in deze repo. Bij het invullen het label nemen dat agents, retrieval en evaluatie dekt, en dat label hier nazetten.
+Dat is het keuzetraject van de bachelor toegepaste informatica aan HOGENT, en het label voor dit formulier. Het dekt agents, retrieval en evaluatie. De opleiding zet geen afstudeerrichting op het diploma; promotoren zitten op dit keuzetraject. Wijkt de spelling in de dropdown af, dan die spelling overnemen en hier nazetten.
 
 ### Bewust nog open
 
-- Welke twee repo’s. GymFreak mag er één zijn, niet de enige vorm.
-- I3: on-demand embedding of graaftool. Een repo-map in de prompt is al gemeten (§158) en niet consistent goedkoper.
-- Welk model, zodra er een eigen API-sleutel is. Tot dan heet het in de vraag “één vast model”.
+Deze namen blokkeren het formulier van 12 november niet. Ze liggen vast vóór de eerste meetrun, en in het schriftelijk voorstel van 11 december.
+
+- Twee publieke repo’s die we niet zelf schreven, op een vastgelegde commit, met een bestaande testsuite. Eén kleine enkelvoudige, één grotere met meerdere packages. GymFreak mag er één zijn, niet de enige vorm.
+- Vierde laag: on-demand embedding search ([ADR 0006](../../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md)). Welke bibliotheek, nog open. Een codegraaf wordt niet gedraaid.
+- Model: één redeneermodel, zodra er een eigen API-sleutel is, plus een plafondprijs voor het rooster.
+- Wanneer een run slaagt: welke tests, welke timeout, welk maximum aantal toolcalls. Dat maximum ligt vast.
+- De slaagkansband krijgt een getal na de pilot ([ADR 0007](../../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md)).
 - “Relevant bestand” = overlap met orakelpaden. Alleen voor de toelichtende meter, vóór de runs.

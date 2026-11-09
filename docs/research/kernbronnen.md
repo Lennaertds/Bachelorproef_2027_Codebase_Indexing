@@ -140,7 +140,7 @@ Binnen één harness: View B acc@5 van 44,3% naar 84,5%, resolve van 41,9% naar 
 
 **Wat blijft liggen voor deze proef:**
 
-1. Vier lagen in dezelfde lus: geen zoektool, live grep, een exact/regex-index die de agent zelf aanroept, één on-demand alternatief. §170 bundelt drie signalen in één index, en de grep-arm is een andere harness.
+1. Vier lagen in dezelfde lus: geen zoektool, live grep, een exact/regex-index die de agent zelf aanroept, on-demand embedding search. §170 bundelt drie signalen in één index, en de grep-arm is een andere harness.
 2. Tokens uitgesplitst naar systeemprompt, geschiedenis, zoekuitvoer, file-reads en de tekst van de wijziging.
 3. Twee projectvormen en onderhoudstaken waarvan het orakel niet die index is.
 

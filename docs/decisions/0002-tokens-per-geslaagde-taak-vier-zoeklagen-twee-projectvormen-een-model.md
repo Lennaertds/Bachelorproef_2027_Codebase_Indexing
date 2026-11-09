@@ -4,7 +4,7 @@
 - **Datum:** 2026-11-08
 - **Raakt:** `docs/research/RESEARCH.md`, `docs/context/CONTEXT.md`, `README.md`, `docs/work/specs/voorstel.md`
 
-Voorlopig vast voor het onderzoeksidee. Vervangbaar door een latere ADR als een promotorgesprek de afbakening schuift. De namen van de twee repo’s, de soort vierde zoeklaag en het concrete model blijven open tot ze benoemd zijn.
+Voorlopig vast voor het onderzoeksidee. Vervangbaar door een latere ADR als een promotorgesprek de afbakening schuift. De namen van de twee repo’s en het concrete model blijven open tot ze benoemd zijn. De vierde laag is daarna vastgezet in [ADR 0006](0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md): on-demand embedding search. De berekening van de meter en de slaagkansband staan in [ADR 0007](0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md). De zin “de slaagkans mag niet dalen” hieronder is daarmee vervangen.
 
 ## Samenvatting
 
