@@ -25,12 +25,14 @@ Persoonlijke targets: `local.mk` (niet in git). Apps later via `apps/*/app.mk`.
 - Recentere docs hier > oudere chats/sibling-notities.
 - BACKLOG = index (korte regel + link); plan in `docs/work/specs/`.
 - Specs onder `docs/work/specs/`; research in `docs/research/`; opdracht in `docs/context/assignment.md`.
+- Brondata alleen in de sibling-repo [Agent_Engineering/bron/bronnen.md](../Agent_Engineering/bron/bronnen.md). Citeer `§n` en voeg nieuwe bronnen daar toe. `docs/research/bronnen.md` is alleen de verwijzing.
 
 ## Elke beurt
 
 Aan het eind van de prompt, vóór je afrondt:
 
 - **Log** — `make log`. Vul `docs/work/logs/<vandaag>.md` aan met wat later nog telt: gedaan, mislukt + les, volgende stap. Eén kogel per feit, met backlog-item of bestand. Niets blijvends → geen regel. Bestaande kogels niet wissen.
+- **Bron** — geeft de gebruiker een bron mee (link, tekst of bestand)? Zet die meteen in [Agent_Engineering/bron/bronnen.md](../Agent_Engineering/bron/bronnen.md) volgens de kop van dat bestand: volgende vrije `§`, **Type** en **URL**, thema, rij in `bronnen-index.md`, totaaloverzicht. Bestaat de bron al, dan geen nieuw nummer. Een PDF leg je in `Agent_Engineering/bron/` met de naam uit die kop, en de § linkt erheen. Niet in deze repo. Noem het nieuwe `§` in het log.
 - **Besluit** — keuze die later werk bindt (scope, methode, architectuur, expliciet niet-doen)? `make adr t="besluit als zin"` en vul `docs/decisions/` volgens het sjabloon. `aanvaard` als de gebruiker het koos, anders `voorgesteld`. Link de ADR onder Gedaan. Geen ADR voor een fix, typo of vraag zonder keuze.
 
 ## Nooit
@@ -39,3 +41,4 @@ Aan het eind van de prompt, vóór je afrondt:
 - Inference-serving (DeepInfer) als BP-scope.
 - Stage en BP aan elkaar koppelen.
 - Oude OV’s over docs/AGENTS-ablatie als hoofdonderzoek herstellen zonder nieuwe beslissing.
+- `Agent_Engineering/bron/` naar deze repo kopiëren.

@@ -14,7 +14,7 @@ Eerst het Forms-formulier **[BP 26-27 jaarvak] Onderzoeksidee** (inleveren 12 no
 
 ## Scope
 
-- **In:** resterende namen (twee repo’s, soort I3, model); antwoorden op alle formuliervelden; voorsteltekst (markdown of LaTeX-sjabloon); B6/B7 uitlezen
+- **In:** resterende namen (twee repo’s, soort I3, model); antwoorden op alle formuliervelden; voorsteltekst (markdown of LaTeX-sjabloon); §19 en §144 uitlezen
 - **Buiten scope:** IDE-fork kiezen, harness bouwen, experimentruns, vendor-vergelijking, OS/IDE als factor
 
 ## Raakvlakken
@@ -53,7 +53,7 @@ Volgt [ADR 0002](../../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-t
 
 ### 1. Probleembeschrijving
 
-AI-codeeragents die een bestaande codebase moeten onderhouden, besteden een groot deel van hun tokens aan discovery: welk bestand hoort bij de taak, nog vóór de wijziging zelf. Die zoekfase levert verkeerde bestanden, extra toolcalls en grote tool-antwoorden op. Tools in de praktijk bewegen tussen een semantic index (embeddings), een structuurkaart van de repo, en exact of regex-first zoeken. Onduidelijk is welke lokale zoeklaag het tokenverbruik per geslaagde taak verlaagt, zonder dat de slaagkans daalt.
+AI-codeeragents die een bestaande codebase moeten onderhouden, besteden een groot deel van hun tokens aan discovery: welk bestand hoort bij de taak, nog vóór de wijziging zelf. In het werkveld staan drie vaste zoeklagen naast elkaar: live grep, een structuurkaart van symbolen, en embedding- of graafzoeken. Li e.a. (TokenEconomizer, 2026) tonen dat die kost reëel is en dat een vaste repo-map of semantische navigatie hem niet consistent verlaagt: op de ene repository daalt de rekening, op de andere stijgt ze. Hun oplossing is een adaptieve controller, geen keuze van zoeklaag. Een gecontroleerde vergelijking van geen zoektool, live grep, een exact/regex-index die de agent zelf aanroept, en één on-demand embedding of graaftool, met tokens per geslaagde taak, ontbreekt.
 
 De casus is zelf uit te voeren, op een vaste harness en één model dat via een eigen API-sleutel wordt aangeroepen. Twee projectvormen: een kleine enkelvoudige repo en een grotere met meerdere packages. Vier zoeklagen op dezelfde taken: alleen lezen en listen, grep via de shell, een eigen exact/regex-index, en één retrieval-alternatief uit de literatuur. Primaire uitkomst is het tokenverbruik per geslaagde taak. Dezelfde runs worden uitgesplitst naar systeemprompt, geschiedenis, zoek-uitvoer, file-reads en de tekst van de wijziging. Slaagkans is de controle en mag niet dalen.
 
@@ -61,9 +61,10 @@ Besturingssysteem, vensterbeheer, de IDE-schil en de context window blijven vast
 
 ### 2. Bronnen die de nood aan dit onderzoek staven
 
-- Cursor, documentatie over Instant Grep en het afbouwen van semantic codebase search (B1). Exact zoeken en embeddings zijn een actuele praktijkvraag, geen theoretisch gat.
-- Jimenez e.a., SWE-bench (2024, B3): repository-level onderhoudstaken waarop een agent de juiste plek in een echte codebase moet vinden.
-- Yang e.a., SWE-agent (2024, B6) en Xia e.a., Agentless (2024, B7): beide rapporteren kost naast slaagkans, en geen van beide isoleert een exact/regex-index tegen grep op dezelfde harness. Nog uitlezen vóór het schriftelijke voorstel.
+- Li e.a., TokenEconomizer (2026, §145). De tokenkost van coding agents is gemeten. Vaste zoekhulpen (repo-map, semantische navigatie) verlagen die kost niet consistent per repository. De paper lost dat op met een andere ingreep.
+- Jimenez e.a., SWE-bench (2024, §143). Repository-level onderhoudstaken waarop een agent de juiste plek in een echte codebase moet vinden.
+- Yang e.a., SWE-agent (2024, §19) en Bellam (2026, §146). De eerste varieert de vorm van zoekoutput en meet kost naast slaagkans. De tweede vergelijkt grep, embeddings en een codegraaf, maar op lokalisatie-accuraatheid, niet op tokens per geslaagde taak.
+- Groshin, Sverklo (2026, §149) koppelt tokens aan F1, maar op zoekprobes: afgepaste grep wint daar op trefzekerheid. Zhang e.a., FastContext (2026, §150) halen tokens weg met een aparte explorer die zelf ook alleen grep en read gebruikt. Geen van beide vergelijkt een exacte index op een voltooide onderhoudstaak.
 
 ### 3. Hoofdonderzoeksvraag
 
@@ -84,15 +85,15 @@ In welke mate verlaagt de keuze van zoeklaag (geen zoektools, grep via de shell,
 
 | Bron | Wat ze dekt | Status |
 |------|-------------|--------|
-| Cursor, *Securely indexing large codebases* (B2) | Schaal, versheid en kost van een index over een grote codebase | In de index, niveau C |
-| Jimenez e.a., SWE-bench (B3) | Repository-level taken als probleemsetting | Benoemd; paper nog uitlezen |
+| Li e.a., TokenEconomizer (2026, §145) | De kost is reëel; een vaste zoekhulp lost hem niet consistent op | Abstract en inleiding gelezen |
+| Jimenez e.a., SWE-bench (§143) | Repository-level taken als probleemsetting | Benoemd; paper nog uitlezen |
 
 ### 7. Twee bronnen bij het oplossingsdomein
 
 | Bron | Wat ze dekt | Status |
 |------|-------------|--------|
-| Yang e.a., SWE-agent (B6) | Tool-interface tegen een shell-only baseline; kost van retrieval | Benoemd; nog uitlezen |
-| Xia e.a., Agentless (B7) | Lokalisatie in stappen plus token- en dollarkost; kandidaat voor de vierde laag | Benoemd; nog uitlezen |
+| Yang e.a., SWE-agent (§19) | Zoekinterface tegen shell-only; kost naast slaagkans. Geen exacte index als tool | Benoemd; nog volledig uitlezen |
+| Bellam (2026, §146) | Grep tegen embeddings tegen een codegraaf, op lokalisatie. Kandidaat voor de vierde laag | Abstract gelezen |
 
 ### 8. Specialisatie
 
@@ -103,6 +104,6 @@ Het keuzelabel op het formulier staat niet in deze repo. Bij het invullen het la
 ### Bewust nog open
 
 - Welke twee repo’s. GymFreak mag er één zijn, niet de enige vorm.
-- I3: embedding-retrieval of een repo-map. Keuze na het lezen van B6 en B7.
+- I3: on-demand embedding of graaftool. Een repo-map in de prompt is al gemeten (§145) en niet consistent goedkoper.
 - Welk model, zodra er een eigen API-sleutel is. Tot dan heet het in de vraag “één vast model”.
 - “Relevant bestand” = overlap met orakelpaden. Alleen voor de toelichtende meter, vóór de runs.
