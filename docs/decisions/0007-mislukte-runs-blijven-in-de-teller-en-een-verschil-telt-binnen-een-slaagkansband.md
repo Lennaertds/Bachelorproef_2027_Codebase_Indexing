@@ -14,11 +14,11 @@ Li e.a. (§158) zagen een vaste zoekhulp de rekening de ene repository verlagen 
 
 ## Besluit
 
-De hoofdvraag meet in welke mate het tokenverbruik per geslaagde taak verschilt tussen de vier lagen. Een verschil telt als de laag goedkoper is terwijl de slaagkans in dezelfde band blijft. Die band krijgt een getal na de pilot. De laag zonder zoektool is de vloer. Dat die vaker faalt, is een uitkomst.
+Tokenverbruik per geslaagde taak is de som van alle tokens van het redeneermodel in de lus, over alle runs op die taak, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller. Bij nul geslaagde runs rapporteer je het tokentotaal en nul geslaagd, en vul je geen kostengetal in. De bouw van een index, exact of embedding, gebeurt één keer per repo vóór de runs en telt in geen arm mee. Embedding-calls log je apart.
 
-Tokenverbruik per geslaagde taak is de som van alle tokens van alle runs op die taak, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller.
+De hoofdvraag meet in welke mate het tokenverbruik per geslaagde taak verschilt tussen de vier lagen. Een verschil telt als de eigen index of de embeddinglaag goedkoper is dan live grep, terwijl de slaagkans in dezelfde band blijft als live grep. Die band krijgt een getal na de pilot. De laag zonder zoektool is de vloer en valt buiten die band.
 
-De harness stelt elk bericht zelf samen. Elke laag geeft het model dezelfde velden met dezelfde lengtecap: pad, regel, fragment. Het embeddingmodel is bevroren infrastructuur en weegt op elke run hetzelfde. Het redeneermodel blijft één.
+De harness stelt elk bericht zelf samen. Elke laag geeft het model dezelfde velden met dezelfde lengtecap: pad, regel, fragment. Het embeddingmodel is bevroren: dezelfde gewichten op elke run. Dat gaat over het model, niet over de rekening. Het redeneermodel blijft één.
 
 Lukt de uitsplitsing in de pilot niet, dan blijven de deelvragen over de verdeling en over welk onderdeel welke laag verschuift beperkt tot wat scheidbaar is. De hoofdvraag blijft op het totaal.
 

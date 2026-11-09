@@ -10,7 +10,7 @@ Vastgezet in [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklag
 
 **Hoofd:**
 
-> In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vier zoeklagen (geen zoektools, grep via de shell, een lokale exact/regex-index, on-demand embedding search), op twee vaste projectvormen en één vast model? Een verschil telt als de laag goedkoper is terwijl de slaagkans in dezelfde band blijft.
+> In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vier zoeklagen (geen zoektools, grep via de shell, een lokale exact/regex-index, on-demand embedding search), op twee vaste projectvormen en één vast model? Een verschil telt als de eigen index of de embeddinglaag goedkoper is dan live grep, terwijl de slaagkans in dezelfde band blijft als live grep. De laag zonder zoektool is de vloer en valt buiten die band.
 
 **Deelvragen — probleemdomein:**
 
@@ -20,7 +20,7 @@ Vastgezet in [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklag
 **Deelvragen — oplossingsdomein:**
 
 1. Hoe verschilt het tokenverbruik per geslaagde taak tussen de vier zoeklagen?
-2. Blijft de slaagkans van de lagen met een zoektool in dezelfde band? De laag zonder zoektool is de vloer en hoeft die band niet te halen.
+2. Blijft de slaagkans van de eigen index en van embedding search in dezelfde band als live grep? De laag zonder zoektool is de vloer en valt buiten die band.
 3. Welk token-onderdeel verschilt per laag, en is die volgorde dezelfde op beide projectvormen? Dat blijft een beschrijving.
 
 **Titelrichtingen:**
@@ -67,12 +67,12 @@ Eén hoofdeffect. De uitsplitsing is analyse op dezelfde runs, geen tweede claim
 
 | Rol | Metriek | Rol in claim |
 |-----|---------|--------------|
-| **Primair** | Tokens per geslaagde taak: som van alle tokens van alle runs, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller ([ADR 0007](../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md)) | Hoofdeffect |
+| **Primair** | Tokens van het redeneermodel in de lus, som over alle runs, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller. Bij nul geslaagde runs: tokentotaal en nul geslaagd, geen kostengetal. Indexbouw (exact of embedding), één keer per repo vóór de runs, telt in geen arm mee. Embedding-calls log je apart ([ADR 0007](../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md)) | Hoofdeffect |
 | **Analyse** | Aandeel per onderdeel: systeemprompt, geschiedenis, zoek-uitvoer, file-reads, tekst van de wijziging. Alleen als de harness elk stuk vóór de call logt. Anders blijven deelvragen 1 en 3 van de verdeling beperkt tot wat scheidbaar is | Verklaart waar de laag snijdt |
-| **Controle** | Slaagkans in dezelfde band. De band krijgt een getal na de pilot. I0 is de vloer en hoeft de band niet te halen | Een lagere rekening telt alleen binnen die band |
-| **Toelichting** | Stappen tot eerste relevante bestand | Mechanisme, geen hoofdmeter |
+| **Controle** | Slaagkans van de eigen index en van embedding search in dezelfde band als live grep. De band krijgt een getal na de pilot. I0 is de vloer en valt buiten die band | Een lagere rekening telt alleen binnen die band |
+| **Toelichting** | Overlap met orakelpaden, na de run, op paden die in de taak vastlagen. Stuurt de agent niet | Mechanisme, geen hoofdmeter |
 
-**Open:** “relevant bestand” = overlap met orakelpaden, alleen voor de toelichtende meter.
+**Open:** “relevant bestand” = overlap met orakelpaden, na de run, op paden die in de taak vastlagen. Stuurt de agent niet.
 
 ## Hoe we bronnen beoordelen
 
@@ -150,12 +150,12 @@ Onopgelost blijft de vergelijking die [ADR 0002](../decisions/0002-tokens-per-ge
 
 §170 heeft een deel daarvan al gemeten: één harness, één model, een structurele index (semantisch + lexicaal + call-graph) aan of uit, met hogere lokalisatie en slaagkans en geen hogere kost per cel. De grep-arm is daar een andere harness, en de index is geen exact/regex-tool. De vier lagen in dezelfde lus en de uitsplitsing van de tokens blijven open. Cijfers en grenzen: [kernbronnen.md](kernbronnen.md). §81 en §82 houden de harness buiten de factoren.
 
-De hoofdvraag meet een verschil, geen verplichte daling. De controle is een slaagkansband, niet een syntaxcheck van de index. I0 is de vloer. Dynamische aanroepen scoren apart. I3 is een bevroren embedding-bibliotheek die de agent aanroept, geen tweede redeneermodel en geen language server.
+De hoofdvraag meet een verschil tegenover live grep, geen verplichte daling. De controle is een slaagkansband tegenover die grep, niet een syntaxcheck van de index. I0 is de vloer en valt buiten de band. Dynamische aanroepen scoren apart. I3 is een bevroren embedding-bibliotheek die de agent aanroept, geen tweede redeneermodel en geen language server. Combinaties van zoeklagen horen niet in deze proef ([ADR 0008](../decisions/0008-combinaties-komen-pas-na-de-vier-aparte-zoeklagen.md)).
 
 ## Open keuzes (namen, geen nieuwe as)
 
 - [x] Primaire meter: alle tokens gedeeld door het aantal geslaagde runs; slaagkansband na de pilot ([ADR 0007](../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md))
-- [x] Afbakening: vier zoeklagen, twee projectvormen, één redeneermodel; werkomgeving en contextvenster vast
+- [x] Afbakening: vier aparte zoeklagen, twee projectvormen, één redeneermodel. Combinaties horen niet in deze proef ([ADR 0008](../decisions/0008-combinaties-komen-pas-na-de-vier-aparte-zoeklagen.md))
 - [ ] Welke twee publieke repo’s, vóór de eerste meetrun en vóór 11 december
 - [x] I3: on-demand embedding search ([ADR 0006](../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md)). Bibliotheek nog open. Een codegraaf wordt niet gedraaid
 - [ ] Welk redeneermodel en welke plafondprijs, zodra er een eigen API-sleutel is

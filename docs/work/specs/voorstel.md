@@ -55,24 +55,24 @@ Volgt [ADR 0002](../../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-t
 
 AI-codeeragents die een bestaande codebase moeten onderhouden, besteden een groot deel van hun tokens aan discovery: welk bestand hoort bij de taak, nog vóór de wijziging zelf. Tamoyan e.a. (SHERLOC, 2026) meten dat ongeveer de helft van de interactie, en meer dan 320 000 tokens, zit vóór de eerste patch. Li e.a. (TokenEconomizer, 2026) tonen dat die kost reëel is en dat een vaste repo-map of semantische navigatie hem niet consistent verlaagt: op de ene repository daalt de rekening, op de andere stijgt ze. Hun oplossing is een adaptieve controller, geen keuze van zoeklaag.
 
-Bhola e.a. (2026) komen het dichtst bij een vergelijking van zoekhulpen. In één harness en één model stijgen lokalisatie en slaagkans. De kost per cel verschilt niet significant; de kost per geslaagde taak ligt daar lager. De vergelijking met een grep-harness is een andere harness, en dat kostverschil is niet significant. Wat ontbreekt, blijft een vergelijking van vier lagen in dezelfde lus, met een exact/regex-index als eigen tool en een uitsplitsing van de tokens.
+Bhola e.a. (2026) komen het dichtst bij een vergelijking van zoekhulpen. Binnen één harness stijgen lokalisatie en slaagkans, de kost per cel verschilt niet significant, en de kost per geslaagde taak ligt lager. De grep-arm is een andere harness. Vier lagen in dezelfde lus, een exact/regex-index als eigen tool, en een uitsplitsing van de tokens zitten er niet in.
 
-Tokenverbruik per geslaagde taak is de som van alle tokens van alle runs, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller. De harness stelt elk bericht zelf samen en logt per call de tokens van systeemprompt, geschiedenis, zoekuitvoer, file-reads en patchtekst. Lukt die logging in de pilot niet, dan blijven de vragen over de verdeling beperkt tot wat scheidbaar is, en de hoofdvraag blijft op het totaal.
+Tokenverbruik per geslaagde taak is de som van de tokens van het redeneermodel over alle runs, gedeeld door het aantal runs dat de tests haalt. Mislukte runs blijven in de teller. Bij nul geslaagde runs rapporteer je het tokentotaal en nul geslaagd, en vul je geen kostengetal in. In die meter zitten alleen de tokens van het redeneermodel in de lus. De bouw van een index, exact of embedding, gebeurt één keer per repo vóór de runs en telt in geen van beide armen mee. Het aantal embedding-calls log je apart, zodat een daling van redeneertokens geen verplaatsing is naar een zoekopdracht die niet meetelt. De harness stelt elk bericht zelf samen en logt per call de tokens van systeemprompt, geschiedenis, zoekuitvoer, file-reads en patchtekst. Lukt die logging in de pilot niet, dan blijven de vragen over de verdeling beperkt tot wat scheidbaar is, en de hoofdvraag blijft op het totaal.
 
-Het artefact is die exact/regex-index als tool in een vaste, dunne agentlus. Het retrieval-alternatief is on-demand embedding search: één bestaande bibliotheek achter dezelfde uitvoervorm (pad, regel, fragment, zelfde lengtecap), geen tweede redeneermodel. Het embeddingmodel is bevroren infrastructuur en weegt op elke run hetzelfde. Een codegraaf wordt niet gedraaid.
+Het artefact is die exact/regex-index als tool in een vaste, dunne agentlus. Het retrieval-alternatief is on-demand embedding search: één bestaande bibliotheek achter dezelfde uitvoervorm (pad, regel, fragment, zelfde lengtecap), geen tweede redeneermodel. Het embeddingmodel is bevroren: dezelfde gewichten op elke run. Een codegraaf wordt niet gedraaid.
 
-De casus is zelf uit te voeren, op één redeneermodel via een eigen API-sleutel. Twee projectvormen: een kleine enkelvoudige repo en een grotere met meerdere packages, elk ongeveer zes taken, gemengd enkel bestand en meerdere bestanden. De concrete repo’s, de bibliotheek en de modelnaam liggen vast vóór de eerste meetrun. De werkomgeving en het contextvenster blijven vast. Eerst een pilot van één repo, twee taken en vier lagen. Het rooster van 144 runs is daarna een casus op die twee repo’s, geen steekproef van alle software.
+De casus is zelf uit te voeren, op één redeneermodel via een eigen API-sleutel. Twee projectvormen, allebei uit een repo die we niet zelf schreven: een kleine enkelvoudige en een grotere met meerdere packages, elk ongeveer zes taken, gemengd enkel bestand en meerdere bestanden. De concrete repo’s, de bibliotheek en de modelnaam liggen vast vóór de eerste meetrun. De werkomgeving en het contextvenster blijven vast. Eerst een pilot van één repo, twee taken en vier lagen. Het rooster van 144 runs is de bachelorproef: een casus op die twee repo’s, geen steekproef van alle software.
 
 ### 2. Bronnen die de nood aan dit onderzoek staven
 
 - Tamoyan e.a., SHERLOC (2026). Ongeveer de helft van de interactie en meer dan 320 000 tokens gaan naar lokalisatie vóór de eerste patch.
 - Li e.a., TokenEconomizer (2026). De tokenkost is gemeten. Een vaste repo-map of semantische navigatie verlaagt die kost niet consistent per repository. De paper lost dat op met een controller, niet met een keuze van zoeklaag.
-- Bhola e.a. (2026). In één harness stijgen lokalisatie en slaagkans. De kost per cel verschilt niet significant; de kost per geslaagde taak ligt daar lager. Tegen een grep-harness is het een andere harness, en dat kostverschil is niet significant. Vier lagen in dezelfde lus, een exact/regex-index als eigen tool, en een uitsplitsing van de tokens zitten er niet in.
+- Bhola e.a. (2026). Binnen één harness stijgen lokalisatie en slaagkans, de kost per cel verschilt niet significant, en de kost per geslaagde taak ligt lager. De grep-arm is een andere harness. Vier lagen in dezelfde lus, een exact/regex-index als eigen tool, en een uitsplitsing van de tokens zitten er niet in.
 - Jimenez e.a., SWE-bench (2024). Repository-level onderhoudstaken: een issue plus een codebase, en een patch die de tests haalt. Dat is de taakvorm.
 
 ### 3. Hoofdonderzoeksvraag
 
-In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vier zoeklagen (geen zoektools, grep via de shell, een lokale exact/regex-index, on-demand embedding search), op twee vaste projectvormen en één vast model? Een verschil telt als de laag goedkoper is terwijl de slaagkans in dezelfde band blijft.
+In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vier zoeklagen (geen zoektools, grep via de shell, een lokale exact/regex-index, on-demand embedding search), op twee vaste projectvormen en één vast model? Een verschil telt als de eigen index of de embeddinglaag goedkoper is dan live grep, terwijl de slaagkans in dezelfde band blijft als live grep. De laag zonder zoektool is de vloer en valt buiten die band.
 
 ### 4. Deelvragen probleemdomein
 
@@ -82,7 +82,7 @@ In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vi
 ### 5. Deelvragen oplossingsdomein
 
 1. Hoe verschilt het tokenverbruik per geslaagde taak tussen de vier zoeklagen?
-2. Blijft de slaagkans van de lagen met een zoektool in dezelfde band? De laag zonder zoektool is de vloer en hoeft die band niet te halen.
+2. Blijft de slaagkans van de eigen index en van embedding search in dezelfde band als live grep? De laag zonder zoektool is de vloer en valt buiten die band.
 3. Welk token-onderdeel verschilt per laag, en is die volgorde dezelfde op beide projectvormen? Dat blijft een beschrijving.
 
 ### 6. Bronnen bij het probleemdomein
@@ -97,7 +97,7 @@ In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vi
 
 | Bron | Wat ze dekt |
 |------|-------------|
-| Bhola e.a. (2026) | In één harness: hogere lokalisatie en slaagkans; kost per cel niet significant, kost per geslaagde taak lager. De grep-vergelijking is een andere harness |
+| Bhola e.a. (2026) | Binnen één harness: hogere lokalisatie en slaagkans, kost per cel niet significant, kost per geslaagde taak lager. De grep-arm is een andere harness |
 | Bellam (2026) | Grep, embeddings en een codegraaf, gemeten op lokalisatie. Geen tokens per geslaagde taak |
 | Yang e.a., SWE-agent (2024) | De vorm van de zoekuitvoer verandert slaagkans en kost. Geen exacte index als tool |
 
@@ -107,13 +107,17 @@ In welke mate verschilt het tokenverbruik per geslaagde onderhoudstaak tussen vi
 
 Dat is het keuzetraject van de bachelor toegepaste informatica aan HOGENT, en het label voor dit formulier. Het dekt agents, retrieval en evaluatie. De opleiding zet geen afstudeerrichting op het diploma; promotoren zitten op dit keuzetraject. Wijkt de spelling in de dropdown af, dan die spelling overnemen en hier nazetten.
 
+### Niet in deze proef
+
+- Combinaties van zoeklagen. Het rooster van 144 runs is de bachelorproef. Een combinatie kan afwijken terwijl de aparte armen dat niet doen, en omgekeerd.
+
 ### Bewust nog open
 
 Deze namen blokkeren het formulier van 12 november niet. Ze liggen vast vóór de eerste meetrun, en in het schriftelijk voorstel van 11 december.
 
-- Twee publieke repo’s die we niet zelf schreven, op een vastgelegde commit, met een bestaande testsuite. Eén kleine enkelvoudige, één grotere met meerdere packages. GymFreak mag er één zijn, niet de enige vorm.
+- Twee publieke repo’s die we niet zelf schreven, op een vastgelegde commit, met een bestaande testsuite. Eén kleine enkelvoudige, één grotere met meerdere packages.
 - Vierde laag: on-demand embedding search ([ADR 0006](../../decisions/0006-de-vierde-zoeklaag-is-on-demand-embedding-search.md)). Welke bibliotheek, nog open. Een codegraaf wordt niet gedraaid.
 - Model: één redeneermodel, zodra er een eigen API-sleutel is, plus een plafondprijs voor het rooster.
 - Wanneer een run slaagt: welke tests, welke timeout, welk maximum aantal toolcalls. Dat maximum ligt vast.
-- De slaagkansband krijgt een getal na de pilot ([ADR 0007](../../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md)).
-- “Relevant bestand” = overlap met orakelpaden. Alleen voor de toelichtende meter, vóór de runs.
+- De slaagkansband ligt tegenover live grep en krijgt een getal na de pilot ([ADR 0007](../../decisions/0007-mislukte-runs-blijven-in-de-teller-en-een-verschil-telt-binnen-een-slaagkansband.md)). De vloer valt erbuiten.
+- “Relevant bestand” is een toelichting achteraf. De orakelpaden liggen vast in de taak vóór de runs. De overlap daarmee reken je na de run. Die score stuurt de agent niet en is geen tweede hoofdmeter.

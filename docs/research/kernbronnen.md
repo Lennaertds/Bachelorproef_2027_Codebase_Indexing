@@ -134,7 +134,7 @@ Vraag in de abstract: in een vaste harness en een vast model, verandert een stru
 
 De index is semantisch + lexicaal + call-graph, niet een exact/regex-tool.
 
-Binnen één harness: View B acc@5 van 44,3% naar 84,5%, resolve van 41,9% naar 50,4%, lagere kost per geslaagde taak, en geen statistisch onderscheid in kost per cel. Tegen OpenCode: 50,4% tegen 45,3% resolve en 84,5% tegen 75,3% acc@5, met p = 0,087 en 0,080. Dat verschil is niet significant op 0,05. Wel: de index zakt niet onder die grep-harness, en de gemiddelde kost per geslaagde taak ligt op $2,30 tegen $2,92. Zij laten open of de winst aan multi-file wijzigingen hangt.
+Binnen één harness: View B acc@5 van 44,3% naar 84,5%, resolve van 41,9% naar 50,4%, lagere kost per geslaagde taak, en geen statistisch onderscheid in kost per cel. Tegen OpenCode: 50,4% tegen 45,3% resolve en 84,5% tegen 75,3% acc@5, met p = 0,087 en 0,080. Die p-waarden gaan over resolve en acc@5, niet over de kost. $2,30 tegen $2,92 is het gemiddelde per geslaagde taak; een p-waarde voor dat kostverschil staat niet in het gelezen deel. Zij laten open of de winst aan multi-file wijzigingen hangt.
 
 **Niet opnieuw doen:** “een structurele index aan of uit, in één harness, op resolve en kost.” Dat is gemeten.
 
