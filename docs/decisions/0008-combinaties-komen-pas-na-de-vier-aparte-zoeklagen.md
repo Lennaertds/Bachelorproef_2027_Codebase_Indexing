@@ -10,7 +10,7 @@ In de context van grep, een exact/regex-index en embedding search, geconfronteer
 
 ## Context
 
-Een run met grep én embeddings laat niet zien welk van de twee de rekening veranderde. Bellam (§159) zette alleen grep, plus embeddings, plus een graaf, of alles, op lokalisatie. Bhola (§170) bundelt semantiek, lexicale treffers en een call-graph in één index. Elke extra arm is 36 runs. Drie paren plus alle drie samen verdubbelen het rooster, en meten mee of de agent de tool pakt.
+Een run met grep én embeddings laat niet zien welk van de twee de rekening veranderde. Bellam (2026, §159) zette alleen grep, plus embeddings, plus een graaf, of alles, op lokalisatie. Bhola et al. (2026, §170) bundelen semantiek, lexicale treffers en een call-graph in één index. Elke extra arm is 36 runs. Drie paren plus alle drie samen verdubbelen het rooster, en meten mee of de agent de tool pakt.
 
 ## Besluit
 
@@ -23,7 +23,7 @@ Combinaties horen niet in dit voorstel. Een combinatie kan afwijken terwijl de a
 | Optie | Waarom niet |
 |-------|-------------|
 | Mixen in het hoofdrooster | Het verschil is niet meer aan één laag toe te schrijven |
-| Alle paren meteen inplannen | 288 runs, en deels een herhaling van Bellam op een andere meter |
+| Alle paren meteen inplannen | 288 runs, en deels een herhaling van Bellam (2026) op een andere meter |
 | Geen vervolg noemen in het formulier | Klopt voor deze proef. Het rooster van 144 is de bachelorproef. Een aangekondigde tweede proef leest de promotor mee |
 
 ## Gevolgen

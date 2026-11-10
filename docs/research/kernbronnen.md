@@ -12,21 +12,21 @@ De kost is echt, en een vaste zoekhulp lost hem niet op. Ongeveer de helft van d
 
 ## Waar de proef op steunt
 
-### §156 — Jimenez e.a., SWE-bench (ICLR 2024)
+### §156 — Jimenez et al., SWE-bench (ICLR 2024)
 
 2.294 echte GitHub-issues uit 12 Python-repo’s. Input is een codebase plus het issue; output is een patch die de bijbehorende tests haalt. De wijziging loopt vaak over functies, klassen en bestanden. Claude 2 lost in hun evaluatie 1,96% op.
 
 **Steunen:** dit is het takenbeeld (issue, repo, patch, tests).  
 **Niet uitwerken:** een nieuwe bench, en geen zoeklaag. De 1,96% is het plafond van 2024, niet onze baseline.
 
-### §19 — Yang e.a., SWE-agent (nota §19)
+### §19 — Yang et al., SWE-agent (nota §19)
 
 Het model blijft gelijk; de interface verandert. Zoeken geeft hoogstens 50 treffers, de viewer toont een venster, een foute edit wordt geweigerd. Op SWE-bench 12,5% met GPT-4 Turbo, tegen 3,8% voor het vorige niet-interactieve systeem. Op Lite: +10,7 procentpunt tegen een agent met alleen een shell.
 
 **Steunen:** de vorm van de zoekuitvoer hoort in de meting, naast de slaagkans.  
 **Niet uitwerken:** een nieuwe agent-computerinterface. Een exacte index als tool zit er niet in.
 
-### §158 — Li e.a., TokenEconomizer
+### §158 — Li et al., TokenEconomizer
 
 Externe controller op Claude Code, Codex en Copilot CLI: micro-skills, ongebruikte tools weg, falende lussen stoppen. Gemiddelde kost op SWE-bench 18,4–30,9% lager; Pass@1 stijgt in 4 van 5 agent-model-settings. De besparing houdt in elke geteste repository.
 
@@ -35,21 +35,21 @@ Drie vaste strategieën op 60 taken in 6 repo’s doen dat niet: output comprime
 **Steunen:** de rekening is reëel, en een vaste kaart of vaste navigatie is geen betrouwbare verlaging. Deelvraag 3 (zelfde volgorde op beide projectvormen?) komt hier vandaan.  
 **Niet uitwerken:** een adaptieve controller, een repo-map in de prompt, Serena.
 
-### §173 — Tamoyan e.a., SHERLOC
+### §173 — Tamoyan et al., SHERLOC
 
 Over 5 modellen en 2 frameworks: gemiddeld 18,5 beurten (48% van de interactie) en meer dan 320k tokens per instantie vóór de eerste patch. Hun systeem is een redeneermodel met vier tools (bestand bekijken, string zoeken, boom, importgraaf) plus zelfherstel, zonder fine-tune. Het haalt 84,33% accuracy@1 op SWE-bench Lite en 81,27% recall@1 op Verified, en levert aan een repair-agent gemiddeld +5,95 procentpunt resolve. Lokalisatie-tokens −36,7%, totaal −23,1%.
 
 **Steunen:** lokalisatie is een groot deel van de rekening, vóór de edit.  
 **Niet uitwerken:** een diagnostische localizer. De besparing komt van diagnose-context, niet van een andere zoeklaag in dezelfde lus.
 
-### §175 — Ouyang e.a., TokenCast
+### §175 — Ouyang et al., TokenCast
 
 Dezelfde taak kan meer dan een orde van grootte in tokens schelen tussen runs, omdat de agent op toolfeedback stuurt en eerdere context bij elke latere call opnieuw meerekent.
 
 **Steunen:** minstens drie runs. Een enkel traject is geen meting.  
 **Niet uitwerken:** een voorspeller van tokenverbruik.
 
-### §81 — Zhang e.a. · §82 — Vats & Golev
+### §81 — Zhang et al. · §82 — Vats & Golev
 
 §81: bij vergelijkbare frontier-modellen verklaart de harness (context, tools, orkestratie, verificatie) vaak meer van de score dan het model. Zelfde model, andere harness: Terminal-Bench 2 van 69,7% naar 77,0% pass@1.  
 §82: op 50 taken van Terminal-Bench Pro, twee modellen en drie harnesses, tot 40× tokens per opgeloste taak, terwijl het verschil in slaagkans binnen één model 0–8 procentpunt blijft.
@@ -66,20 +66,20 @@ Lokalisatie-agent op SWE-bench Verified, kleine open modellen. Toolset: alleen g
 **Steunen:** voor kleine modellen veranderen graaf en embeddings de lokalisatie, en die winst krimpt met de modelgrootte. Grep is geen zwakke arm.  
 **Niet uitwerken:** dezelfde lokalisatie-ablatie. Er is geen tokenprotocol per geslaagde onderhoudstaak.
 
-### §151 — Chen e.a., CodeGrep
+### §151 — Chen et al., CodeGrep
 
 Een 30B OpenHands-agent doet op SWE-bench Verified gemiddeld 23 rondes en 631k tokens per opgeloste issue, grotendeels grep, glob en view. CodeGrep is een 14B retriever, getraind met GRPO, die kandidaatbestanden aan een bevroren agent geeft. Op alle 500 instanties: resolve 25,8% → 27,0% (+1,2 procentpunt), −15% rondes en −19% tokens op opgeloste instanties. BM25 (precisie 0,375) verslechtert de agent, Jina (0,445) is neutraal, CodeGrep (0,677) haalt de drempel.
 
 **Steunen:** het zoeken domineert de rekening van een agent die zelf grep. Slechte retrieval maakt de agent slechter.  
 **Niet uitwerken:** een tweede, getraind zoekmodel vóór een bevroren oplosser.
 
-### §150 — Zhang e.a., FastContext (nota §150)
+### §150 — Zhang et al., FastContext (nota §150)
 
 Aparte explorer (4B–30B) die alleen read, glob en grep gebruikt en paden plus regelbereiken teruggeeft. De oplosser ziet de zoekgeschiedenis niet. Tot 5,5 procentpunt meer opgeloste taken en tot 60% minder tokens bij de hoofdagent.
 
 **Niet uitwerken:** een tweede model dat het zoeken doet. De zoekprimitief blijft grep.
 
-### §157 — Xia e.a., Agentless (nota §157)
+### §157 — Xia et al., Agentless (nota §157)
 
 Drie fasen — lokalisatie, repair, validatie — waarin het model de volgende actie niet zelf kiest. Lokalisatie is hiërarchisch (LLM plus klassieke retrieval). Op SWE-bench Lite 32% bij gemiddeld $0,70.
 
@@ -105,13 +105,13 @@ Lokaal 2B zoekmodel tussen een frontier-agent en de repo. Op 52 zoekvragen: −3
 
 **Niet uitwerken:** tokens op zoekvragen. Er is geen onderhoudstaak die eindigt in een patch.
 
-### §168 — Chen e.a., LocAgent
+### §168 — Chen et al., LocAgent
 
 Graafgeleide agent voor issue → code. Met een gefinetunede Qwen-2.5-Coder-32B tot 92,7% file-level lokalisatie, vergelijkbaar met propriëtaire modellen. De ongeveer 86% lagere kost hoort bij dat model tegenover die propriëtaire SOTA, niet bij grep tegen een graaf. Downstream issue-resolutie +12% bij meerdere pogingen.
 
 **Niet uitwerken:** een graafagent voor lokalisatie. De 86% niet citeren als tokenwinst van een zoeklaag.
 
-### §167 — Wang e.a., Better Call Grep
+### §167 — Wang et al., Better Call Grep
 
 Repository-level code completion, niet een agent die een issue patcht. Index-vrije ripgrep, door het model zelf geformuleerd, haalt een prestatie in de buurt van graaf-baselines. Hun nabewerking (GrepRAG) haalt 7,04–15,58% relatief meer exact match dan de beste baseline op CrossCodeEval.
 
@@ -122,7 +122,7 @@ Repository-level code completion, niet een agent die een issue patcht. Index-vri
 
 Niveau B/C, alleen als context. §160: op SWE-bench Verified volstond grep voor de slaagkans; geen tokenprotocol. §152: 75–82% minder tokens zonder recall; de auteur trok dat in als resultaat. §155: de 30% van Jevgrep niet citeren zolang de tabel niet gelezen is. §69: Cursor’s lokale exact/regex-index is de analogie voor I2, geen bewijs. §70: +12,5% accuracy voor semantisch zoeken, offline, zonder tokenprotocol.
 
-## Dichtste meting — §170 Bhola e.a.
+## Dichtste meting — §170 Bhola et al.
 
 Vraag in de abstract: in een vaste harness en een vast model, verandert een structurele codebase-index de kost of de slaagkans? Drie armen, Claude Opus 4.7, drie seeds, 91 instanties (Go, Java, Python) uit SWE-PolyBench Verified en SWE-bench Pro:
 

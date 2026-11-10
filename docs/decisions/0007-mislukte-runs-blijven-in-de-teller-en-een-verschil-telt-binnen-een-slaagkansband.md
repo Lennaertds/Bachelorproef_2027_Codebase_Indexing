@@ -10,7 +10,7 @@ In de context van de hoofdmeter, geconfronteerd met een vraag die een daling ver
 
 ## Context
 
-Li e.a. (§158) zagen een vaste zoekhulp de rekening de ene repository verlagen en de andere verhogen. Alleen gelukte runs middelen maakt een laag goedkoop zodra ze de dure taken laat mislukken. Drie herhalingen schommelen. De API levert een prompt-totaal en een completion-totaal; de vijf onderdelen bestaan alleen als de harness elk stuk logt vóór de call. Yang e.a. (§19) maten al het effect van de vorm van de zoekuitvoer. Bhola e.a. (§170) laten open of hun winst aan wijzigingen over meerdere bestanden hangt. 144 runs zijn een casus, geen steekproef van alle software.
+Li et al. (2026, §158) zagen een vaste zoekhulp de rekening de ene repository verlagen en de andere verhogen. Alleen gelukte runs middelen maakt een laag goedkoop zodra ze de dure taken laat mislukken. Drie herhalingen schommelen. De API levert een prompt-totaal en een completion-totaal; de vijf onderdelen bestaan alleen als de harness elk stuk logt vóór de call. Yang et al. (2024, §19) maten al het effect van de vorm van de zoekuitvoer. Bhola et al. (2026, §170) laten open of hun winst aan wijzigingen over meerdere bestanden hangt. 144 runs zijn een casus, geen steekproef van alle software.
 
 ## Besluit
 
@@ -34,8 +34,8 @@ Repo’s, model, embedding-bibliotheek, timeout en het maximum aantal calls ligg
 |-------|-------------|
 | Alleen gelukte runs in het gemiddelde | Een laag oogt goedkoop door de dure taken te laten mislukken |
 | “De slaagkans mag niet dalen” als harde eis | Drie runs schommelen. De vloer zonder zoektool hoeft de index niet te evenaren |
-| Een hoofdvraag die een daling veronderstelt | Li e.a. vonden beide richtingen. De proef mag op een stijging uitkomen |
-| Zoekuitvoer waarvan de vorm per laag verschilt | Dat herhaalt de meting van Yang e.a. |
+| Een hoofdvraag die een daling veronderstelt | Li et al. (2026) vonden beide richtingen. De proef mag op een stijging uitkomen |
+| Zoekuitvoer waarvan de vorm per laag verschilt | Dat herhaalt de meting van Yang et al. (2024) |
 | 144 runs als steekproef van alle software | Twee repo’s zijn een casus |
 
 ## Gevolgen

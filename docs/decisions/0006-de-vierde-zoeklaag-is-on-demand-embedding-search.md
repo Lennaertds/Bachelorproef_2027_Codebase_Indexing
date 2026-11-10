@@ -10,7 +10,7 @@ In de context van de vierde zoeklaag, geconfronteerd met embeddings, een codegra
 
 ## Context
 
-ADR 0002 laat de vierde laag open tussen embedding-retrieval en een repo-map. De repo-map is daarna gemeten in TokenEconomizer (§158) en slaat per repository om. Een language server bespaart op lokalisatie geen tokens bij gelijke slaagkans (§154). Bhola (§170) zet semantiek, lexicaal zoeken en een call-graph samen aan. Bellam (§159) ablateert grep, embeddings en een graaf op lokalisatie, niet op tokens per geslaagde taak. Sverklo (§149) ziet afgepaste grep winnen op zoekprobes. Een vijfde arm of twee retrieval-varianten tegelijk past niet in het rooster van 144 runs.
+ADR 0002 laat de vierde laag open tussen embedding-retrieval en een repo-map. De repo-map is daarna gemeten door Li et al. (2026, §158) en slaat per repository om. Een language server bespaart op lokalisatie geen tokens bij gelijke slaagkans (§154). Bhola et al. (2026, §170) zetten semantiek, lexicaal zoeken en een call-graph samen aan. Bellam (2026, §159) ablateert grep, embeddings en een graaf op lokalisatie, niet op tokens per geslaagde taak. Sverklo (§149) ziet afgepaste grep winnen op zoekprobes. Een vijfde arm of twee retrieval-varianten tegelijk past niet in het rooster van 144 runs.
 
 ## Besluit
 
@@ -26,7 +26,7 @@ De twee repo’s en de modelnaam blijven open.
 |-------|-------------|
 | Codegraaf als I3 | Dicht bij de exacte index en bij de bundel van §170. Op probes wint afgepaste grep (§149). |
 | BM25 | Gerankte lexicale search; valt bijna samen met de exact/regex-index. |
-| Embeddings én een graaf meten | Verandert de vraag in welke retrieval wint. Bellam deed die ablatie al op lokalisatie. |
+| Embeddings én een graaf meten | Verandert de vraag in welke retrieval wint. Bellam (2026) deed die ablatie al op lokalisatie. |
 | Vijfde laag (tree-sitter / ast-grep) | Alleen als een promotor die laag eist (§153, §164). |
 | Repo-map of LSP als I3 | Al gemeten, en niet consistent goedkoper (§158, §154). |
 
