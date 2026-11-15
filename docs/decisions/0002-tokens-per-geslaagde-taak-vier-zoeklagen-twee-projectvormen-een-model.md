@@ -22,7 +22,7 @@ Dezelfde runs splitsen we uit naar systeemprompt, geschiedenis, uitvoer van zoek
 
 We draaien twee benoemde projectvormen (een kleine enkelvoudige repo en een grotere met meerdere packages), ongeveer zes taken per vorm, minstens drie runs, gemengde volgorde. Ordegrootte: 2 × 6 × 4 × 3 = 144 runs. GymFreak is geen bewijs dat het resultaat voor alle software geldt.
 
-Het model is er één, aangeroepen vanuit de harness met een eigen API-sleutel. Cursor-Grok is geen meetopstelling. OS, vensterbeheer, IDE-schil en context window blijven vast. `IDE_Agentic` is de host, geen factor. Een tweede model of een tweede tier is geen hoofdvraag; hooguit een kleine controle als de sleutel er is en de 144 runs rond zijn.
+Het model is er één, aangeroepen vanuit de harness met een eigen API-sleutel. Cursor-Grok is geen meetopstelling. OS, vensterbeheer, IDE-schil en context window blijven vast. `Cardine` is de host, geen factor. Een tweede model of een tweede tier is geen hoofdvraag; hooguit een kleine controle als de sleutel er is en de 144 runs rond zijn.
 
 De vier lagen draaien we zelf. Papers dekken andere modellen en scaffolds; ze vervangen die runs niet.
 

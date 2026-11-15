@@ -16,12 +16,12 @@ Nieuw item op **Nu**: spec aanmaken onder `specs/<slug>.md` (sjabloon: `_templat
 | Item | Categorie | Waarom later |
 |------|-----------|--------------|
 | Takenlijst v0 op twee projectvormen + orakel “relevant bestand” | research | Na goedgekeurd/ingesprek voorstel |
-| Condities I0–I3 op harness | lab | Platform in IDE_Agentic |
+| Condities I0–I3 op harness | lab | Platform in Cardine |
 | Minimale pilot-runs | research | Na taken + condities |
 
 ## Geparkeerd
 
 | Item | Categorie | Wacht op |
 |------|-----------|----------|
-| IDE-base A4-score (Zed/Lapce/Helix/Neovim/Kate) | lab | Leeft in IDE_Agentic; hier alleen tracken |
+| IDE-base A4-score (Zed/Lapce/Helix/Neovim/Kate) | lab | Leeft in Cardine; hier alleen tracken |
 | Vendor- of modelvergelijking | research | Eén model eerst; [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md) |

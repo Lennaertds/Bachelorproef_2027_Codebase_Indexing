@@ -47,7 +47,7 @@ Protocolvorm naar Agent_Engineering `meten/` (taken vóór variants vastleggen, 
 |-----------|--------|
 | Taken | Twee publieke repo’s die we niet zelf schreven, vaste commit, bestaande testsuite. ±6 taken per vorm, gemengd enkel bestand en meerdere bestanden (geen extra arm). Gouden patch en falende test vast vóór de eerste agentrun |
 | Testbed | Twee projectvormen: klein enkelvoudig, en groter met meerdere packages. 144 runs zijn een casus, geen steekproef van alle software |
-| Harness | Vast en dun, één scaffold (§81, §82). Host in `IDE_Agentic`. Werkomgeving en contextvenster blijven vast. Elke laag levert pad, regel en fragment, met dezelfde lengtecap |
+| Harness | Vast en dun, één scaffold (§81, §82). Host in `Cardine`. Werkomgeving en contextvenster blijven vast. Elke laag levert pad, regel en fragment, met dezelfde lengtecap |
 | Model | Eén redeneermodel, eigen API-sleutel, usage per call. Het embeddingmodel is bevroren infrastructuur en weegt elke run hetzelfde. Geen vendor-rooster |
 | Runs | ≥3 per taak×conditie×projectvorm, gemengde volgorde. Ordegrootte 2×6×4×3 = 144. Per taak: mediaan, spreiding, en hoe vaak het maximum aantal toolcalls geraakt wordt. Dat maximum ligt vast. Geen significantietoets over alle software |
 | Pilot | Eerst één repo, twee taken, vier lagen: tokenlog, of de index als tool antwoordt, en de kost van één run |

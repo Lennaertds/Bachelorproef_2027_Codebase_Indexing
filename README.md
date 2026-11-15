@@ -1,7 +1,7 @@
 # Bachelorproef 2027 — Codebase Indexing / Project-Understanding
 
 > **Rol:** SSOT voor de bachelorproef (vraag, research, planning).  
-> **Niet hier:** lab-runtime ([`IDE_Agentic`](../IDE_Agentic/)), kit/standaard ([`Agent_Engineering`](../Agent_Engineering/)).  
+> **Niet hier:** lab-runtime ([`Cardine`](../cardine/)), kit/standaard ([`Agent_Engineering`](../Agent_Engineering/)).  
 > Docs-indeling: Agent_Engineering `standaard/skelet.md` (solo + research).
 
 **Student:** Lennaert De Schepper — TI HOGENT, AI & Data Engineering.  

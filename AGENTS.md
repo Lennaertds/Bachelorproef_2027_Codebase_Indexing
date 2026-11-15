@@ -21,7 +21,7 @@ Persoonlijke targets: `local.mk` (niet in git). Apps later via `apps/*/app.mk`.
 
 ## Grenzen
 
-- BP-waarheid alleen hier — niet in `IDE_Agentic/README` of AE `meten/bachelorproef.md`.
+- BP-waarheid alleen hier — niet in `cardine/README` of AE `meten/bachelorproef.md`.
 - Recentere docs hier > oudere chats/sibling-notities.
 - BACKLOG = index (korte regel + link); plan in `docs/work/specs/`.
 - Specs onder `docs/work/specs/`; research in `docs/research/`; opdracht in `docs/context/assignment.md`.

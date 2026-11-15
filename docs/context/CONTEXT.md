@@ -1,7 +1,7 @@
 # Context
 
 > **Rol:** Waarom dit project bestaat, voor wie, en wat succes is.  
-> **Niet hier:** onderzoeksvraag/methode ([RESEARCH.md](../research/RESEARCH.md)), open werk ([BACKLOG.md](../work/BACKLOG.md)), techniek lab (`IDE_Agentic`).
+> **Niet hier:** onderzoeksvraag/methode ([RESEARCH.md](../research/RESEARCH.md)), open werk ([BACKLOG.md](../work/BACKLOG.md)), techniek lab (`Cardine`).
 
 ## Gebruiker of klant
 
@@ -21,7 +21,7 @@ AI-codeeragents besteden een groot deel van hun tokens aan codebase-discovery: v
 ## Scope
 
 - **In:** indexing / Project-Understanding; koppeling aan hergebruikte harness; evaluatie; literatuur.
-- **Platform (geen thesis-diepte):** vaste harness in `IDE_Agentic`, één model via een eigen API-sleutel. Cursor-agent is geen meetopstelling.
+- **Platform (geen thesis-diepte):** vaste harness in `Cardine`, één model via een eigen API-sleutel. Cursor-agent is geen meetopstelling.
 - **BP los van stage.**
 
 ## Bewust niet
@@ -32,12 +32,12 @@ AI-codeeragents besteden een groot deel van hun tokens aan codebase-discovery: v
 - OS, vensterbeheer, IDE-schil, context window of modelvendor als experimentele factor.
 - Alleen GymFreak als bewijs dat het resultaat voor software in het algemeen geldt.
 - Docs/AGENTS-ablatie als hoofd-OV (verlaten as; recentere keuzes winnen).
-- BP-waarheid bijhouden in `IDE_Agentic` of AE `meten/bachelorproef.md`.
+- BP-waarheid bijhouden in `Cardine` of AE `meten/bachelorproef.md`.
 
 ## Sibling-repos
 
 | Repo | Relatie |
 |------|---------|
 | Deze repo | SSOT voor BP-vraag, scope, planning, research |
-| `IDE_Agentic` | Lab/host (shell, harness-integratie, runtime) |
+| `cardine` | Lab/host (shell, harness-integratie, runtime) |
 | `Agent_Engineering` | §-kennis, `meten/` als protocolvorm; oude OV’s over docs **niet** leidend |

@@ -22,7 +22,7 @@ Eerst het Forms-formulier **[BP 26-27 jaarvak] Onderzoeksidee** (inleveren 12 no
 - [RESEARCH.md](../../research/RESEARCH.md), [CONTEXT.md](../../context/CONTEXT.md), [assignment.md](../../context/assignment.md)
 - [bronnen.md](../../research/bronnen.md), [wantlist.md](../../research/wantlist.md)
 - Later: `docs/deliverables/` voor PDF/LaTeX
-- Lab: `IDE_Agentic` — niet blokkeren op voorstel
+- Lab: `Cardine` — niet blokkeren op voorstel
 
 ## Slices
 
