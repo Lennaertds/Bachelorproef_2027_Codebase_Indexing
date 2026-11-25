@@ -35,8 +35,16 @@ check: links $(CHECK) ## dode links + docs-skelet; moet groen zijn vóór afrond
 check-full: check ## nu gelijk aan check; later + eval/pilot-checks
 	@echo "make check-full: groen"
 
+# Mappen die bewust buiten de linkcheck vallen: de sibling-symlinks bestaan alleen naast de sibling-repo's.
+# (Het Cardine-pack valt binnenkort weg; zie ADR 0010.)
+LINK_IGNORE := --exclude bron --exclude IDE_Agentic
+
 links: ## dode relatieve links in alle Markdown-bestanden
-	@bash scripts/check-links.sh .
+	@bash scripts/check-links.sh . $(LINK_IGNORE) || { \
+	  echo; \
+	  echo "links: rood. Overgebleven dode links wijzen naar de sibling-repo's Agent_Engineering/ en IDE_Agentic/." >&2; \
+	  echo "Zet ze naast deze repo, of lees docs/decisions/0010-het-cardine-pack-wordt-een-let-op-bundel-zonder-levende-links.md." >&2; \
+	  exit 1; }
 
 check-docs: ## kernbestanden, BACKLOG-koppen, geen verouderde docs-paden
 	@bash scripts/check-docs.sh

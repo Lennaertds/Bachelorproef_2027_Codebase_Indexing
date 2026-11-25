@@ -4,3 +4,5 @@ tmp/*
 .DS_Store
 *.pdf
 !docs/deliverables/.gitkeep
+# Cardine-contextpack: lokale kopie van een andere repo, geen BP-waarheid (ADR 0010)
+docs/context/Cardine/

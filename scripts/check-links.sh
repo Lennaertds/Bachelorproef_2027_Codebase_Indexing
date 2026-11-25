@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # check-links: meldt relatieve links in Markdown-bestanden die naar een niet-bestaand bestand wijzen.
-# Gebruik: scripts/check-links.sh [map] [uit te sluiten submap ...]
+# Gebruik: scripts/check-links.sh [map] [--exclude submap ...]
+# Een uitgesloten submap wordt overgeslagen en met naam gemeld, zodat de uitzondering zichtbaar is.
 # Slaat over: externe links, ankers, codeblokken, inline code, HTML-commentaar, <placeholders>
 # en het tijdelijke opstartpakket _bootstrap/.
 set -euo pipefail
@@ -9,7 +10,21 @@ root="${1:-.}"
 root="${root%/}"
 (($#)) && shift
 prune=(-path "$root/.git" -o -path '*/node_modules' -o -path "$root/tmp" -o -path "$root/_bootstrap")
-for excluded in "$@"; do prune+=(-o -path "$root/${excluded%/}"); done
+for excluded in "$@"; do
+  [[ "$excluded" == "--exclude" ]] && continue
+  excluded="${excluded%/}"
+  # Een kapotte symlink telt ook als uitgesloten: `find -path` bereikt hem anders niet.
+  if [[ -e "$root/$excluded" || -L "$root/$excluded" ]]; then
+    if [[ -L "$root/$excluded" && ! -e "$root/$excluded" ]]; then
+      echo "overgeslagen: $root/$excluded (uitgesloten; symlink naar een ontbrekend doel)"
+    else
+      echo "overgeslagen: $root/$excluded (uitgesloten)"
+    fi
+    prune+=(-o -path "$root/$excluded")
+  else
+    echo "overgeslagen: $root/$excluded (uitgesloten, bestaat niet)"
+  fi
+done
 
 link_targets() {
   awk '
