@@ -1,4 +1,4 @@
-# Eerste voorstel — beter uitgewerkt
+# Eerste voorstel beter uitgewerkt
 
 Werkschrift na [voorstel.md](../work/specs/voorstel.md); dezelfde inhoud, opgemaakt. Formuliervelden 1–7, daarna pitch en openhangende keuzes.
 
@@ -20,7 +20,7 @@ Het eindresultaat is een onderbouwd beslissingskader voor ontwikkelaars en toolb
 
 ## 3. Hoofdonderzoeksvraag
 
-In welke mate verschilt het runtime-tokenverbruik per geslaagde onderhoudstaak (ADR 0007) tussen vier zoeklagen die elk één afzonderlijke indexconfiguratie gebruiken — geen zoektool, live shell grep, een lokale exact/regex-index (Zoekt) en een benaderende vector-index, elk met dezelfde uitvoervorm — op twee projectvormen en één model, en hoe verhouden hun indexeigenschappen zich tot dat verbruik?
+In welke mate verschilt het runtime-tokenverbruik per geslaagde onderhoudstaak (ADR 0007) tussen vier zoeklagen die elk één afzonderlijke indexconfiguratie gebruiken geen zoektool, live shell grep, een lokale exact/regex-index (Zoekt) en een benaderende vector-index, elk met dezelfde uitvoervorm op twee projectvormen en één model, en hoe verhouden hun indexeigenschappen zich tot dat verbruik?
 
 ## 4. Deelvragen probleemdomein
 
@@ -46,13 +46,13 @@ Het onderzoek volgt een experimenteel, kwantitatief onderzoeksontwerp met strikt
 
 - Experimentele armen (onafhankelijke variabele, ADR 0006):
 
-  1. Arm 1 — Geen zoektool (Baseline/Vloer): De agent beschikt enkel over bestandsstructuur-navigatie en file_read.
+  1. Arm 1 Geen zoektool (Baseline/Vloer): De agent beschikt enkel over bestandsstructuur-navigatie en file_read.
 
-  2. Arm 2 — Live lexicale zoeklaag: On-the-fly zoeken zonder pre-indexatie via live shell grep (exact-paarsgewijze matching op regelniveau).
+  2. Arm 2 Live lexicale zoeklaag: On-the-fly zoeken zonder pre-indexatie via live shell grep (exact-paarsgewijze matching op regelniveau).
 
-  3. Arm 3 — Lokale exact/regex-index: Voorgebouwde lexicale trigram-index via in-box Zoekt (deterministische matching zonder runtime-embedding- of compiler-overhead). (Optionele uitbreiding tot 5e arm met een structurele SCIP-symboolindex indien vereist na overleg met de promotor).
+  3. Arm 3 Lokale exact/regex-index: Voorgebouwde lexicale trigram-index via in-box Zoekt (deterministische matching zonder runtime-embedding- of compiler-overhead). (Optionele uitbreiding tot 5e arm met een structurele SCIP-symboolindex indien vereist na overleg met de promotor).
 
-  4. Arm 4 — Benaderende vector-index: Voorgebouwde dense embedding-index voor probabilistische semantische matching op chunkniveau.
+  4. Arm 4 Benaderende vector-index: Voorgebouwde dense embedding-index voor probabilistische semantische matching op chunkniveau.
 
 - Datacollectie en meting (ADR 0007):
 
@@ -62,7 +62,7 @@ Het onderzoek volgt een experimenteel, kwantitatief onderzoeksontwerp met strikt
 
   - Afzonderlijk gerapporteerde systeemkost: Offline indexopbouw- en onderhoudskost (wall-clock rekentijd, schijfopslag en aantallen embedding-calls), geregistreerd in een aparte rapportagekolom zonder deze rekenkundig te vermengen met runtime-tokens.
 
-## 7. Bronnenlijst (APA 7 — aan te vullen met exacte publicatiegegevens uit je literatuurmap)
+## 7. Bronnenlijst (APA 7 aan te vullen met exacte publicatiegegevens uit je literatuurmap)
 
 - Bellam, ... (2026). [Titel van de studie over ablatie van grep, embeddings en codegrafen voor codelokalisatie]. [Bron/ArXiv/Conferentie]. (Geciteerd als §159).
 
@@ -78,7 +78,7 @@ Het onderzoek volgt een experimenteel, kwantitatief onderzoeksontwerp met strikt
 
 - **De pijn:** “AI-codeeragents die een bestaande codebase onderhouden, verbruiken ongeveer de helft van hun interactie en meer dan 320.000 tokens aan het zoeken naar code vóór ze één edit doen.”
 
-- **Het gat:** “Bestaande studies bundelen meerdere zoektechnieken in één index of vergelijken verschillende agentopstellingen met elkaar. Daardoor weten we niet hoe de eigenschappen van de onderliggende indexlaag zelf — zoals exacte versus benaderende matching en granulariteit — het tokenverbruik sturen.”
+- **Het gat:** “Bestaande studies bundelen meerdere zoektechnieken in één index of vergelijken verschillende agentopstellingen met elkaar. Daardoor weten we niet hoe de eigenschappen van de onderliggende indexlaag zelf zoals exacte versus benaderende matching en granulariteit het tokenverbruik sturen.”
 
 - **De opzet:** “Ik laat één agent en één model op dezelfde taken draaien over vier geïsoleerde armen met een gelijke uitvoervorm: geen zoektool, live grep, een lokale exact/regex-index en een benaderende vector-index. Ik meet de runtime-tokens per geslaagde taak, de slaagkansband en rapporteer de offline opbouwkost van elke index apart.”
 
