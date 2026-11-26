@@ -9,6 +9,7 @@ Nieuw item op **Nu**: spec aanmaken onder `specs/<slug>.md` (sjabloon: `_templat
 
 | Item | Categorie | Status |
 |------|-----------|--------|
+| [Bachelorproef-PDF in HOGENT-sjabloon](specs/report.md) — `report/`, `make report`; eerste build wacht op Docker ([ADR 0011](../decisions/0011-de-bachelorproef-laadt-in-report-in-de-hogent-huisstijl.md)) | deliverable | open |
 | [Voorstel afronden](specs/voorstel.md) — formuliertekst na [ADR 0002](../decisions/0002-tokens-per-geslaagde-taak-vier-zoeklagen-twee-projectvormen-een-model.md); pitch: [deliverables/pitch-2026-11-27.md](../deliverables/pitch-2026-11-27.md), [antwoorden](../deliverables/vragen-promotor-2026-11-27.md) | research | in uitvoering |
 
 ## Straks

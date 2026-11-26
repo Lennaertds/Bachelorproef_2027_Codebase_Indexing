@@ -15,7 +15,8 @@
 | `make log` | Dag-log vandaag |
 | `make adr t="…"` | Nieuwe ADR in `docs/decisions/` |
 | `make experiment s=<slug>` | Experimentverslag in `docs/research/experiments/` |
-| `make clean` | `tmp/` leeg |
+| `make report` | Bachelorproef-PDF via `report/` (Docker) |
+| `make clean` | `tmp/` en `report/output/` leeg |
 
 Persoonlijke targets: `local.mk` (niet in git). Apps later via `apps/*/app.mk`.
 

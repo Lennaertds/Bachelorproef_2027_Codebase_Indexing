@@ -6,3 +6,21 @@ tmp/*
 !docs/deliverables/.gitkeep
 # Cardine-contextpack: lokale kopie van een andere repo, geen BP-waarheid (ADR 0010)
 docs/context/Cardine/
+# Bachelorproef-PDF (report/): LaTeX-tussenbestanden, maar de template-assets (logo's, fonts) blijven
+report/output/
+report/**/*.aux
+report/**/*.bcf
+report/**/*.blg
+report/**/*.fdb_latexmk
+report/**/*.fls
+report/**/*.lof
+report/**/*.lol
+report/**/*.lot
+report/**/*.out
+report/**/*.run.xml
+report/**/*.synctex.gz
+report/**/*.toc
+report/**/_minted-*/
+report/bachproef/*.pdf
+report/voorstel/*.pdf
+report/poster/*.pdf

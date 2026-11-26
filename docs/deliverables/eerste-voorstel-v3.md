@@ -42,3 +42,11 @@ Het onderzoek combineert de bouw van een werkende softwarecomponent met een geco
 2. **Ontwikkeling van de Proof of Concept (`Jarvis` + meetinstrumentatie):** Bouwen van de modulaire zoekservice met vier pluggable backends (geen zoektool, live shell grep, een lokale trigram-index via Zoekt, en een vector-index), gekoppeld aan een tokenlogger (per toolcall en cache-hit rate) en een profiler voor de offline bouwtijd, opslag en embedding-calls.
 3. **Pilotstudie:** Validatie van de volledige PoC-pipeline op één publieke repository met twee onderhoudstaken over alle vier de lagen, inclusief geautomatiseerde testvalidatie (`pytest` of `cargo test`) en loop-limieten.
 4. **Evaluatie en analyse:** Uitvoeren van de volledige benchmark op twee publieke open-source repositories met contrasterende schaal en structuur (klein/monolithisch tegenover groot/modulair), met drie runs per taak-laag-combinatie op één vast taalmodel (DeepSeek). Op basis van deze data volgt een concreet beslissingskader voor *Cardine* en vergelijkbare local-first agents.
+
+## 7. Bronnenlijst
+
+- Bellam, S. (2026). *How do small coding agents use code graphs and embeddings?* [Paper]. arXiv. https://arxiv.org/abs/2610.33958
+- Bhola, I. (2026). *Code isn’t memory: A structural codebase index inside a coding agent* [Paper].
+- *Embeddings vs. Grep: Rethinking the dense advantage in code search* (2026). [Paper]. arXiv. https://arxiv.org/abs/2611.20455
+- Li, A. J. (2026). *TokenEconomizer: Experience-driven black-box cost control for coding agents* [Paper]. arXiv. https://arxiv.org/abs/2610.22732
+- Tamoyan, H. (2026). *SHERLOC: Structured diagnostic localization for code repair agents* [Paper]. arXiv. https://arxiv.org/abs/2606.24820

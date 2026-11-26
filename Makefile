@@ -17,7 +17,7 @@ CLEAN :=
 -include local.mk
 
 .PHONY: help doctor check check-full links check-docs docs-health \
-	adr spec log experiment clean
+	adr spec log experiment report clean
 
 ##@ Starten
 help: ## dit overzicht
@@ -91,8 +91,12 @@ experiment: ## experimentverslag: make experiment s=i0-vs-i2-pilot
 	test -e "$$file" || sed -e "s|YYYY-MM-DD|$(TODAY)|g" -e "s|<slug>|$(s)|g" docs/research/experiments/_template.md >"$$file"; \
 	echo "$$file"
 
+##@ Bachelorproef-PDF
+report: ## bachelorproef compileren naar report/output/ (Docker)
+	@report/render.sh
+
 ##@ Opruimen
 clean: $(CLEAN) ## tmp/ leegmaken (geen docs of research wissen)
-	rm -rf tmp
+	rm -rf tmp report/output
 	mkdir -p tmp
 	@echo "tmp/ leeg"

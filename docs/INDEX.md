@@ -29,6 +29,7 @@
 ## Deliverables
 
 - `deliverables/` — Voorstel-PDF/LaTeX, poster, … (uitvoer, geen waarheid)
+- [`../report/`](../report/) — Bachelorproef in HOGENT-huisstijl; hoofdstukken in `report/bachproef/`, bouwen met `make report`
 
 ## Make
 
