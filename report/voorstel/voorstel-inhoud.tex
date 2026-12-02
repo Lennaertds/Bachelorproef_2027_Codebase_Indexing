@@ -1,4 +1,4 @@
-%---------- Opdracht ----------------------------------------------------------
+% Opdracht
 % Vul hier de inhoud van je onderzoeksvoorstel in.
 % Gebruik de voorziene structuur en volg de richtlijnen voor elke sectie.
 % Het eindresultaat moet een coherent en beknopt geheel vormen van maximaal 2 à 3
@@ -18,26 +18,25 @@ Het doel van deze bachelorproef is toepassingsgericht: het ontwerpen, implemente
 \textbf{Hoofdonderzoeksvraag:} \emph{Hoe kan voor de local-first codeeragent Cardine een modulaire zoektool worden ontworpen en geïmplementeerd waarin vier zoekbackends een identieke uitvoervorm leveren en welke backend realiseert op twee contrasterende publieke repositories het laagste tokenverbruik per geslaagde onderhoudstaak met behoud van slaagkans?}
 
 Om deze hoofdvraag te beantwoorden, wordt het onderzoek opgesplitst in de volgende deelvragen:
-\begin{itemize}
-\textbf{Probleemdomein:}
-  \begin{enumerate}
-    \item Hoe verdelen de input- en outputtokens zich tijdens een onderhoudstaak zonder zoekondersteuning over systeemprompt, gespreksgeschiedenis, zoekuitvoer, bestandsleesbeurten en de uiteindelijke patchtekst?
-    \item Welk zoekpatroon hangt het sterkst samen met een hoge token-overhead: het aantal uitgevoerde zoekaanroepen, de omvang van de teruggegeven zoekresultaten, of het frequent inlezen van volledige bestanden?
-  \end{enumerate}
-\textbf{Oplossingsdomein:}
-  \begin{enumerate}
-    \item In welke mate verschilt het totale tokenverbruik per geslaagde onderhoudstaak tussen de vier zoekbackends op dezelfde repositories en onder hetzelfde taalmodel?
-    \item Welke invloed hebben de eigenschappen van de onderliggende indexlaag (granulariteit, determinisme tegenover benadering en het type datastructuur) op de verhouding tussen zoek-tokens en bestandslees-tokens?
-    \item Blijft de slaagkans van de exacte trigram-index en de vectorsearch binnen een aanvaardbare marge ten opzichte van live grep?
-    \item Hoe weegt de offline opbouwkost van de voorgebouwde indexen (rekentijd, schijfgebruik en aantal embedding-aanroepen) op tegen de bespaarde runtime-tokens?
-    \item Verschilt de optimale volgorde van de zoekbackends tussen een klein monolithisch project en een groter modulair project, en welke projectkenmerken verklaren dat verschil?
-  \end{enumerate}
-\end{itemize}
+\paragraph{Probleemdomein}
+\begin{enumerate}
+  \item Hoe verdelen de input- en outputtokens zich tijdens een onderhoudstaak zonder zoekondersteuning over systeemprompt, gespreksgeschiedenis, zoekuitvoer, bestandsleesbeurten en de uiteindelijke patchtekst?
+  \item Welk zoekpatroon hangt het sterkst samen met een hoge token-overhead: het aantal uitgevoerde zoekaanroepen, de omvang van de teruggegeven zoekresultaten, of het frequent inlezen van volledige bestanden?
+\end{enumerate}
+
+\paragraph{Oplossingsdomein}
+\begin{enumerate}
+  \item In welke mate verschilt het totale tokenverbruik per geslaagde onderhoudstaak tussen de vier zoekbackends op dezelfde repositories en onder hetzelfde taalmodel?
+  \item Welke invloed hebben de eigenschappen van de onderliggende indexlaag (granulariteit, determinisme tegenover benadering en het type datastructuur) op de verhouding tussen zoek-tokens en bestandslees-tokens?
+  \item Blijft de slaagkans van de exacte trigram-index en de vectorsearch binnen een aanvaardbare marge ten opzichte van live grep?
+  \item Hoe weegt de offline opbouwkost van de voorgebouwde indexen (rekentijd, schijfgebruik en aantal embedding-aanroepen) op tegen de bespaarde runtime-tokens?
+  \item Verschilt de optimale volgorde van de zoekbackends tussen een klein monolithisch project en een groter modulair project, en welke projectkenmerken verklaren dat verschil?
+\end{enumerate}
 
 \section{State-of-the-art}%
 \label{sec:state-of-the-art}
 
-Hoewel deelaspecten van code-retrieval reeds uitgebreid zijn onderzocht --- waaronder in de overzichtsstudie van \textcite{Sun2023} --- ontbreekt een gecontroleerde vergelijking die rechtstreeks bruikbaar is voor een modulaire agentarchitectuur. \textcite{Bhola2026} evalueren het in- en uitschakelen van een structurele index binnen één agentopstelling, maar hun index combineert tekstueel, semantisch en call-graph zoeken in één geheel, terwijl hun vergelijking met grep op een andere agent-harness draait. \textcite{Liu2024} koppelen daarnaast taalmodellen aan codegrafen zonder een vergelijking met eenvoudigere lexicale indexen, terwijl \textcite{Li2026} tokencontrol benaderen via een black-box runtime-controller zonder de onderliggende zoekindex te isoleren.
+Hoewel deelaspecten van code-retrieval reeds uitgebreid zijn onderzocht waaronder in de overzichtsstudie van \textcite{Sun2023} ontbreekt een gecontroleerde vergelijking die rechtstreeks bruikbaar is voor een modulaire agentarchitectuur. \textcite{Bhola2026} evalueren het in- en uitschakelen van een structurele index binnen één agentopstelling, maar hun index combineert tekstueel, semantisch en call-graph zoeken in één geheel, terwijl hun vergelijking met grep op een andere agent-harness draait. \textcite{Liu2024} koppelen daarnaast taalmodellen aan codegrafen zonder een vergelijking met eenvoudigere lexicale indexen, terwijl \textcite{Li2026} tokencontrol benaderen via een black-box runtime-controller zonder de onderliggende zoekindex te isoleren.
 
 Andere recente studies, zoals die van \textcite{Bellam2026} en het onderzoek naar \emph{Embeddings vs.~Grep} \autocite{EmbeddingsVsGrep2026}, vergelijken lexicale en vectorgebaseerde zoekmethoden voornamelijk op lokalisatie-accuraatheid, zonder het volledige tokenverbruik per afgeronde onderhoudstaak te berekenen. \textcite{Wang2026} analyseren daarnaast het effect van contextcompressie ten opzichte van het inlezen van volledige bestanden, maar vergelijken geen onderliggende zoekbackends. Deze afweging is echter niet nieuw: al vóór de opkomst van codeeragents toonde de CodeSearchNet-benchmark \autocite{Husain2019} dat semantische zoekmethoden lexicale matching niet automatisch overtreffen, legde CodeBERT \autocite{Feng2020} de grondslag voor code-embeddings, en steunden retrieval-in-agents op de Retrieval-Augmented Generation-lijn \autocite{Lewis2020} met actief, iteratief her-retrieven \autocite{Jiang2023}. Waar die klassieke studies accuraatheid of recall maten, herkadert deze bachelorproef diezelfde lexicale-tegenover-semantische afweging rondom het concrete kostenmeetbaar tokenverbruik per afgeronde onderhoudstaak.
 
@@ -64,9 +63,9 @@ Een deterministische tokenlogger onderschept elke aanroep naar het taalmodel en 
 
 Het onderzoek wordt uitgevoerd in drie fasen (binnen één vaste bachelorproefdag per week):
 \begin{enumerate}
-  \item \textbf{Fase 1 --- Ontwikkeling PoC en pilotstudie:} Implementeren van de uniforme zoektool, de vier backends en de tokenlogger binnen Cardine, gevolgd door een pilot op één repository met twee onderhoudstaken om fragmentlengtes, toolcall-limieten en logger-integriteit vast te leggen.
-  \item \textbf{Fase 2 --- Gecontroleerde experimenten:} Uitvoeren van zes realistische onderhoudstaken (met gouden patch en falende geautomatiseerde test) op twee contrasterende publieke repositories: een klein monolithisch project en een groter modulair project met meerdere packages. Elke combinatie van taak en backend wordt driemaal uitgevoerd op hetzelfde taalmodel binnen dezelfde sandbox ($2 \times 6 \times 4 \times 3 = 144$ runs).
-  \item \textbf{Fase 3 --- Data-analyse en advieskader:} Verwerken van de logs om elke deelvraag aantoonbaar te beantwoorden. Voor het probleemdomein worden de tokenverdeling binnen I0 (Probleem 1) en de correlatie tussen zoekaanroepen, uitvoerbytes en leesbeurten (Probleem 2) geanalyseerd. Voor het oplossingsdomein worden de mediaan en interkwartielafstand van het totale tokenverbruik per geslaagde taak inclusief mislukte runs (Oplossing 1), de verhouding tussen zoek- en lees-tokens (Oplossing 2), de slaagkans ten opzichte van I1 (Oplossing 3), de afzonderlijk gemeten offline opbouwkost qua bouwtijd, schijfruimte en embedding-calls (Oplossing 4) en de rangorde per projecttype (Oplossing 5) vergeleken.
+  \item \textbf{Fase 1 Ontwikkeling PoC en pilotstudie:} Implementeren van de uniforme zoektool, de vier backends en de tokenlogger binnen Cardine, gevolgd door een pilot op één repository met twee onderhoudstaken om fragmentlengtes, toolcall-limieten en logger-integriteit vast te leggen.
+  \item \textbf{Fase 2 Gecontroleerde experimenten:} Uitvoeren van zes realistische onderhoudstaken (met gouden patch en falende geautomatiseerde test) op twee contrasterende publieke repositories: een klein monolithisch project en een groter modulair project met meerdere packages. Elke combinatie van taak en backend wordt driemaal uitgevoerd op hetzelfde taalmodel binnen dezelfde sandbox ($2 \times 6 \times 4 \times 3 = 144$ runs).
+  \item \textbf{Fase 3 Data-analyse en advieskader:} Verwerken van de logs om elke deelvraag aantoonbaar te beantwoorden. Voor het probleemdomein worden de tokenverdeling binnen I0 (Probleem 1) en de correlatie tussen zoekaanroepen, uitvoerbytes en leesbeurten (Probleem 2) geanalyseerd. Voor het oplossingsdomein worden de mediaan en interkwartielafstand van het totale tokenverbruik per geslaagde taak inclusief mislukte runs (Oplossing 1), de verhouding tussen zoek- en lees-tokens (Oplossing 2), de slaagkans ten opzichte van I1 (Oplossing 3), de afzonderlijk gemeten offline opbouwkost qua bouwtijd, schijfruimte en embedding-calls (Oplossing 4) en de rangorde per projecttype (Oplossing 5) vergeleken.
 \end{enumerate}
 
-\textbf{Budgettaire haalbaarheid en verwachte resultaten:} Met DeepSeek V4-Flash-0731 (€0,060 per miljoen inputtokens en €0,181 per miljoen outputtokens) en strikte tokenplafonds per run blijft de totale kost voor alle 144 runs beperkt tot circa €1,30 bij een warme cache (300k input / 20k output per run) en €7,00 bij een koude cache (700k input / 40k output per run), met een bovengrens van €29,00 op een zwaarder controlemodel (V3.2). Het onderzoek levert een integreerbare zoek- en observability-module voor Cardine, een dataset van 144 gecontroleerde runs en een keuze-advies per projectvorm op --- waarbij live grep naar verwachting volstaat voor kleine monolithische projecten, terwijl een exacte trigram-index of vectorsearch bij grotere modulaire projecten de ruis en bestandsleesbeurten terugdringt \autocite[in lijn met][]{Wang2026,EmbeddingsVsGrep2026}. De PoC is geslaagd wanneer alle vier backends de uniforme uitvoervorm respecteren, de tokenlogger 100\% sluitend verifieert en alle deelvragen vanuit de meetdata beantwoord zijn.
+\textbf{Budgettaire haalbaarheid en verwachte resultaten:} Met DeepSeek V4-Flash-0731 (€0,060 per miljoen inputtokens en €0,181 per miljoen outputtokens) en strikte tokenplafonds per run blijft de totale kost voor alle 144 runs beperkt tot circa €1,30 bij een warme cache (300k input / 20k output per run) en €7,00 bij een koude cache (700k input / 40k output per run), met een bovengrens van €29,00 op een zwaarder controlemodel (V3.2). Het onderzoek levert een integreerbare zoek- en observability-module voor Cardine, een dataset van 144 gecontroleerde runs en een keuze-advies per projectvorm op waarbij live grep naar verwachting volstaat voor kleine monolithische projecten, terwijl een exacte trigram-index of vectorsearch bij grotere modulaire projecten de ruis en bestandsleesbeurten terugdringt \autocite[in lijn met][]{Wang2026,EmbeddingsVsGrep2026}. De PoC is geslaagd wanneer alle vier backends de uniforme uitvoervorm respecteren, de tokenlogger 100\% sluitend verifieert en alle deelvragen vanuit de meetdata beantwoord zijn.
