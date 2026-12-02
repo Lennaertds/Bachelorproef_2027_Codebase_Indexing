@@ -1,84 +1,72 @@
-%---------- Inleiding ---------------------------------------------------------
+%---------- Opdracht ----------------------------------------------------------
+% Vul hier de inhoud van je onderzoeksvoorstel in.
+% Gebruik de voorziene structuur en volg de richtlijnen voor elke sectie.
+% Het eindresultaat moet een coherent en beknopt geheel vormen van maximaal 2 à 3
+% pagina's (exclusief titelblad en bibliografie).
 
-% TODO: Is dit voorstel gebaseerd op een paper van Research Methods die je
-% vorig jaar hebt ingediend? Heb je daarbij eventueel samengewerkt met een
-% andere student?
-% Zo ja, haal dan de tekst hieronder uit commentaar en pas aan.
+\section{Introductie}%
+\label{sec:introductie}
 
-%\paragraph{Opmerking}
+AI-codeeragents die een bestaande codebase onderhouden, besteden het merendeel van hun tokenbudget niet aan het genereren van code, maar aan het opzoeken van de juiste bestanden en functies. \textcite{Tamoyan2026} tonen aan dat de lokalisatiefase vóór de eerste codewijziging ongeveer de helft van het totale budget en meer dan 320.000 tokens in beslag neemt. Ook \textcite{Bai2026} en \textcite{Ouyang2026} bevestigen dat code-discovery het grootste aandeel in de tokenconsumptie vormt en dat het verbruik voor eenzelfde taak tussen verschillende uitvoeringen meer dan een factor tien kan variëren. Binnen Cardine, een open-source local-first codeeragent waarbij gebruikers hun eigen API-sleutel inzetten, leidt deze zoek-overhead rechtstreeks tot hogere API-kosten en langere wachttijden. Momenteel gebeurt de keuze voor een zoekstrategie zonder empirische onderbouwing: het ontbreekt aan fijnmazige metingen van wat elke zoekopdracht, elke bestandsleesbeurt en de groeiende gespreksgeschiedenis afzonderlijk aan tokens kosten.
 
-% Dit voorstel is gebaseerd op het onderzoeksvoorstel dat werd geschreven in het
-% kader van het vak Research Methods dat ik (vorig/dit) academiejaar heb
-% uitgewerkt (met medesturent VOORNAAM NAAM als mede-auteur).
-% 
+Het doel van deze bachelorproef is toepassingsgericht: het ontwerpen, implementeren en valideren van een modulaire zoek- en observability-module binnen de harness van Cardine die het tokenverbruik tijdens code-discovery structureel verlaagt en beheersbaar maakt. Concreet levert dit onderzoek twee resultaten op:
+\begin{enumerate}
+  \item \textbf{Een werkende zoek- en observability-module voor Cardine:} Een herbruikbare, modulaire zoektool die zoekresultaten strikt begrensd en in één gestandaardiseerd formaat aanlevert, live inzicht geeft in het token- en cacheverbruik per gespreksonderdeel via een deterministische tokenlogger, en per projecttype de meest geschikte zoekbackend inschakelt.
+  \item \textbf{Validatie en kalibratie via gecontroleerde metingen:} Een empirische evaluatie over twee contrasterende publieke repositories (een klein monolithisch project en een groter modulair project) om te bepalen welke backend per projectvorm de laagste tokenrekening per geslaagde onderhoudstaak oplevert, rekening houdend met de offline opbouwkost.
+\end{enumerate}
 
-\section{Inleiding}%
-\label{sec:inleiding}
+\textbf{Hoofdonderzoeksvraag:} \emph{Hoe kan voor de local-first codeeragent Cardine een modulaire zoektool worden ontworpen en geïmplementeerd waarin vier zoekbackends een identieke uitvoervorm leveren en welke backend realiseert op twee contrasterende publieke repositories het laagste tokenverbruik per geslaagde onderhoudstaak met behoud van slaagkans?}
 
-Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
-
+Om deze hoofdvraag te beantwoorden, wordt het onderzoek opgesplitst in de volgende deelvragen:
 \begin{itemize}
-  \item kaderen thema
-  \item de doelgroep
-  \item de probleemstelling en (centrale) onderzoeksvraag
-  \item de onderzoeksdoelstelling
+\textbf{Probleemdomein:}
+  \begin{enumerate}
+    \item Hoe verdelen de input- en outputtokens zich tijdens een onderhoudstaak zonder zoekondersteuning over systeemprompt, gespreksgeschiedenis, zoekuitvoer, bestandsleesbeurten en de uiteindelijke patchtekst?
+    \item Welk zoekpatroon hangt het sterkst samen met een hoge token-overhead: het aantal uitgevoerde zoekaanroepen, de omvang van de teruggegeven zoekresultaten, of het frequent inlezen van volledige bestanden?
+  \end{enumerate}
+\textbf{Oplossingsdomein:}
+  \begin{enumerate}
+    \item In welke mate verschilt het totale tokenverbruik per geslaagde onderhoudstaak tussen de vier zoekbackends op dezelfde repositories en onder hetzelfde taalmodel?
+    \item Welke invloed hebben de eigenschappen van de onderliggende indexlaag (granulariteit, determinisme tegenover benadering en het type datastructuur) op de verhouding tussen zoek-tokens en bestandslees-tokens?
+    \item Blijft de slaagkans van de exacte trigram-index en de vectorsearch binnen een aanvaardbare marge ten opzichte van live grep?
+    \item Hoe weegt de offline opbouwkost van de voorgebouwde indexen (rekentijd, schijfgebruik en aantal embedding-aanroepen) op tegen de bespaarde runtime-tokens?
+    \item Verschilt de optimale volgorde van de zoekbackends tussen een klein monolithisch project en een groter modulair project, en welke projectkenmerken verklaren dat verschil?
+  \end{enumerate}
 \end{itemize}
 
-Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
+\section{State-of-the-art}%
+\label{sec:state-of-the-art}
 
-De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
+Hoewel deelaspecten van code-retrieval reeds uitgebreid zijn onderzocht --- waaronder in de overzichtsstudie van \textcite{Sun2023} --- ontbreekt een gecontroleerde vergelijking die rechtstreeks bruikbaar is voor een modulaire agentarchitectuur. \textcite{Bhola2026} evalueren het in- en uitschakelen van een structurele index binnen één agentopstelling, maar hun index combineert tekstueel, semantisch en call-graph zoeken in één geheel, terwijl hun vergelijking met grep op een andere agent-harness draait. \textcite{Liu2024} koppelen daarnaast taalmodellen aan codegrafen zonder een vergelijking met eenvoudigere lexicale indexen, terwijl \textcite{Li2026} tokencontrol benaderen via een black-box runtime-controller zonder de onderliggende zoekindex te isoleren.
 
-Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
+Andere recente studies, zoals die van \textcite{Bellam2026} en het onderzoek naar \emph{Embeddings vs.~Grep} \autocite{EmbeddingsVsGrep2026}, vergelijken lexicale en vectorgebaseerde zoekmethoden voornamelijk op lokalisatie-accuraatheid, zonder het volledige tokenverbruik per afgeronde onderhoudstaak te berekenen. \textcite{Wang2026} analyseren daarnaast het effect van contextcompressie ten opzichte van het inlezen van volledige bestanden, maar vergelijken geen onderliggende zoekbackends. Deze afweging is echter niet nieuw: al vóór de opkomst van codeeragents toonde de CodeSearchNet-benchmark \autocite{Husain2019} dat semantische zoekmethoden lexicale matching niet automatisch overtreffen, legde CodeBERT \autocite{Feng2020} de grondslag voor code-embeddings, en steunden retrieval-in-agents op de Retrieval-Augmented Generation-lijn \autocite{Lewis2020} met actief, iteratief her-retrieven \autocite{Jiang2023}. Waar die klassieke studies accuraatheid of recall maten, herkadert deze bachelorproef diezelfde lexicale-tegenover-semantische afweging rondom het concrete kostenmeetbaar tokenverbruik per afgeronde onderhoudstaak.
 
-Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
-
-%---------- Stand van zaken ---------------------------------------------------
-
-\section{Literatuurstudie}%
-\label{sec:literatuurstudie}
-
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
-
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
-
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
-
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
-
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
-
-% Voor literatuurverwijzingen zijn er twee belangrijke commando's:
-% \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
-%   geen onderdeel is van de zin.
-% \textcite{KEY} => Auteur (jaartal)  Gebruik dit als de auteursnaam wel een
-%   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
-%   ...'')
-
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
-
-%---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+Het onderzoek volgt een toepassingsgerichte Design Science-aanpak waarbij een werkende Proof of Concept (PoC) binnen Cardine wordt ontwikkeld en geëvalueerd in een gecontroleerd benchmarkexperiment.
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+\subsection{Technische architectuur en de vier zoekbackends}
+\label{subsec:architectuur-poc}
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+Om een zuivere vergelijking te garanderen, worden de vier zoekbackends en de tokenlogger gebouwd als geïsoleerde, uitwisselbare componenten achter één vaste zoekinterface. Tijdens de metingen wijzigt uitsluitend de actieve zoekbackend, terwijl het taalmodel, de systeemprompt, de bestandslees-tool en de sandbox-omgeving constant blijven. Elke backend vertaalt zijn zoekresultaten naar exact hetzelfde uitvoerformaat: een lijst van treffers met relatief bestandspad, regelnummer en een tekstfragment van maximaal 80 tekens, begrensd tot maximaal 20 treffers per aanroep. De vier backends zijn:
+\begin{itemize}
+  \item \textbf{I0 (Geen zoektool):} De zoektool is uitgeschakeld; de agent beschikt uitsluitend over mappenlijsten en bestandsleesbeurten. Deze configuratie dient als nulmeting.
+  \item \textbf{I1 (Live grep):} De zoektool voert rechtstreeks een zoekopdracht uit via \texttt{ripgrep} op de werkmap, zonder vooraf opgebouwde index.
+  \item \textbf{I2 (Exacte trigram-index):} Een voorgebouwde trigram inverted index waarin documenten worden opgesplitst in tekenreeksen van lengte drie met een postingslijst van bestand en positie, geïmplementeerd via de open-source zoekengine Zoekt als lokale MCP-tool.
+  \item \textbf{I3 (On-demand vectorsearch):} De codebase wordt opgesplitst in overlappende tekstblokken (\emph{chunks}) en omgezet naar vectorrepresentaties via één vast embeddingmodel \autocite[zoals CodeBERT-gebaseerde representaties;][]{Feng2020}, bevraagd op cosinusgelijkenis. Embedding-aanroepen worden afzonderlijk geregistreerd.
+\end{itemize}
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+Een deterministische tokenlogger onderschept elke aanroep naar het taalmodel en wijst de gerapporteerde input- en outputtokens toe aan systeemprompt, gespreksgeschiedenis, zoekuitvoer, bestandsleesbeurten en patchtekst. Enkel runs waarbij de som van deze onderdelen exact overeenkomt met het totaal aantal \texttt{prompt\_tokens} dat de API-provider rapporteert, worden opgenomen in de dataset. Prompt-caching wordt over alle condities identiek geconfigureerd en gelogd (inclusief cache-hit rate).
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
+\subsection{Fasering, metrieken en haalbaarheid}
+\label{subsec:fasering}
 
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+Het onderzoek wordt uitgevoerd in drie fasen (binnen één vaste bachelorproefdag per week):
+\begin{enumerate}
+  \item \textbf{Fase 1 --- Ontwikkeling PoC en pilotstudie:} Implementeren van de uniforme zoektool, de vier backends en de tokenlogger binnen Cardine, gevolgd door een pilot op één repository met twee onderhoudstaken om fragmentlengtes, toolcall-limieten en logger-integriteit vast te leggen.
+  \item \textbf{Fase 2 --- Gecontroleerde experimenten:} Uitvoeren van zes realistische onderhoudstaken (met gouden patch en falende geautomatiseerde test) op twee contrasterende publieke repositories: een klein monolithisch project en een groter modulair project met meerdere packages. Elke combinatie van taak en backend wordt driemaal uitgevoerd op hetzelfde taalmodel binnen dezelfde sandbox ($2 \times 6 \times 4 \times 3 = 144$ runs).
+  \item \textbf{Fase 3 --- Data-analyse en advieskader:} Verwerken van de logs om elke deelvraag aantoonbaar te beantwoorden. Voor het probleemdomein worden de tokenverdeling binnen I0 (Probleem 1) en de correlatie tussen zoekaanroepen, uitvoerbytes en leesbeurten (Probleem 2) geanalyseerd. Voor het oplossingsdomein worden de mediaan en interkwartielafstand van het totale tokenverbruik per geslaagde taak inclusief mislukte runs (Oplossing 1), de verhouding tussen zoek- en lees-tokens (Oplossing 2), de slaagkans ten opzichte van I1 (Oplossing 3), de afzonderlijk gemeten offline opbouwkost qua bouwtijd, schijfruimte en embedding-calls (Oplossing 4) en de rangorde per projecttype (Oplossing 5) vergeleken.
+\end{enumerate}
 
-%---------- Verwachte resultaten ----------------------------------------------
-\section{Verwacht resultaat, conclusie}%
-\label{sec:verwachte_resultaten}
-
-Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
-
-Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
-
-Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
-
+\textbf{Budgettaire haalbaarheid en verwachte resultaten:} Met DeepSeek V4-Flash-0731 (€0,060 per miljoen inputtokens en €0,181 per miljoen outputtokens) en strikte tokenplafonds per run blijft de totale kost voor alle 144 runs beperkt tot circa €1,30 bij een warme cache (300k input / 20k output per run) en €7,00 bij een koude cache (700k input / 40k output per run), met een bovengrens van €29,00 op een zwaarder controlemodel (V3.2). Het onderzoek levert een integreerbare zoek- en observability-module voor Cardine, een dataset van 144 gecontroleerde runs en een keuze-advies per projectvorm op --- waarbij live grep naar verwachting volstaat voor kleine monolithische projecten, terwijl een exacte trigram-index of vectorsearch bij grotere modulaire projecten de ruis en bestandsleesbeurten terugdringt \autocite[in lijn met][]{Wang2026,EmbeddingsVsGrep2026}. De PoC is geslaagd wanneer alle vier backends de uniforme uitvoervorm respecteren, de tokenlogger 100\% sluitend verifieert en alle deelvragen vanuit de meetdata beantwoord zijn.
