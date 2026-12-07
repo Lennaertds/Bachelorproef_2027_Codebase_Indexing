@@ -22,5 +22,4 @@ report/**/*.synctex.gz
 report/**/*.toc
 report/**/_minted-*/
 report/bachproef/*.pdf
-report/voorstel/*.pdf
 report/poster/*.pdf
