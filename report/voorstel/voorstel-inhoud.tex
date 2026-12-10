@@ -7,7 +7,11 @@
 \section{Introductie}%
 \label{sec:introductie}
 
-AI-codeeragents die een bestaande codebase onderhouden, besteden het merendeel van hun tokenbudget niet aan het genereren van code, maar aan het opzoeken van de juiste bestanden en functies. \textcite{tamoyan2026sherlocstructureddiagnosticlocalization} tonen aan dat de lokalisatiefase vóór de eerste codewijziging ongeveer de helft van het totale budget en meer dan 320.000 tokens in beslag neemt. Ook \textcite{bai2026aiagentsspendmoney} en \textcite{ouyang2026tokencastforecastingtokenconsumption} bevestigen dat code-discovery het grootste aandeel in de tokenconsumptie vormt en dat het verbruik voor eenzelfde taak tussen verschillende uitvoeringen meer dan een factor tien kan variëren. Binnen Cardine, een open-source local-first codeeragent waarbij gebruikers hun eigen API-sleutel inzetten, leidt deze zoek-overhead rechtstreeks tot hogere API-kosten en langere wachttijden. Momenteel gebeurt de keuze voor een zoekstrategie zonder empirische onderbouwing: het ontbreekt aan fijnmazige metingen van wat elke zoekopdracht, elke bestandsleesbeurt en de groeiende gespreksgeschiedenis afzonderlijk aan tokens kosten.
+De broncode van dit onderzoek is raadpleegbaar op \bpgithub.
+
+\noindent\emph{Kleurlegende checklist: \textcolor{red!80!black}{concrete probleemstelling}, \textcolor{green!45!black}{hoofdonderzoeksvraag}, \textcolor{blue!80!black}{deelvragen probleemdomein}, \textcolor{purple!80!black}{deelvragen oplossingsdomein}.}
+
+AI-codeeragents die een bestaande codebase onderhouden, besteden het merendeel van hun tokenbudget niet aan het genereren van code, maar aan het opzoeken van de juiste bestanden en functies. \textcite{tamoyan2026sherlocstructureddiagnosticlocalization} tonen aan dat de lokalisatiefase vóór de eerste codewijziging ongeveer de helft van het totale budget en meer dan 320.000 tokens in beslag neemt. Ook \textcite{bai2026aiagentsspendmoney} en \textcite{ouyang2026tokencastforecastingtokenconsumption} bevestigen dat code-discovery het grootste aandeel in de tokenconsumptie vormt en dat het verbruik voor eenzelfde taak tussen verschillende uitvoeringen meer dan een factor tien kan variëren. \textcolor{red!80!black}{Binnen Cardine, een open-source local-first codeeragent waarbij gebruikers hun eigen API-sleutel inzetten, leidt deze zoek-overhead rechtstreeks tot hogere API-kosten en langere wachttijden. Momenteel gebeurt de keuze voor een zoekstrategie zonder empirische onderbouwing: het ontbreekt aan fijnmazige metingen van wat elke zoekopdracht, elke bestandsleesbeurt en de groeiende gespreksgeschiedenis afzonderlijk aan tokens kosten.}
 
 Het doel van deze bachelorproef is toepassingsgericht: het ontwerpen, implementeren en valideren van een modulaire zoek- en observability-module binnen de harness van Cardine die het tokenverbruik tijdens code-discovery structureel verlaagt en beheersbaar maakt. Concreet levert dit onderzoek twee resultaten op:
 \begin{enumerate}
@@ -15,28 +19,30 @@ Het doel van deze bachelorproef is toepassingsgericht: het ontwerpen, implemente
   \item \textbf{Validatie en kalibratie via gecontroleerde metingen:} Een empirische evaluatie over twee contrasterende publieke repositories (een klein monolithisch project en een groter modulair project) om te bepalen welke backend per projectvorm de laagste tokenrekening per geslaagde onderhoudstaak oplevert, rekening houdend met de offline opbouwkost.
 \end{enumerate}
 
-\textbf{Hoofdonderzoeksvraag:} \emph{Hoe kan voor de local-first codeeragent Cardine een modulaire zoektool worden ontworpen en geïmplementeerd waarin vier zoekbackends een identieke uitvoervorm leveren en welke backend realiseert op twee contrasterende publieke repositories het laagste tokenverbruik per geslaagde onderhoudstaak met behoud van slaagkans?}
+\medskip
+\textbf{Hoofdonderzoeksvraag:} \textcolor{green!45!black}{\emph{Hoe kan voor de local-first codeeragent Cardine een modulaire zoektool worden ontworpen en geïmplementeerd waarin vier zoekbackends een identieke uitvoervorm leveren en welke backend realiseert op twee contrasterende publieke repositories het laagste tokenverbruik per geslaagde onderhoudstaak met behoud van slaagkans?}}
 
 Om deze hoofdvraag te beantwoorden, wordt het onderzoek opgesplitst in de volgende deelvragen:
-\paragraph{Probleemdomein}
+
+\paragraph{Probleemdomein}{\color{blue!80!black}
 \begin{enumerate}
   \item Hoe verdelen de input- en outputtokens zich tijdens een onderhoudstaak zonder zoekondersteuning over systeemprompt, gespreksgeschiedenis, zoekuitvoer, bestandsleesbeurten en de uiteindelijke patchtekst?
   \item Welk zoekpatroon hangt het sterkst samen met een hoge token-overhead: het aantal uitgevoerde zoekaanroepen, de omvang van de teruggegeven zoekresultaten, of het frequent inlezen van volledige bestanden?
-\end{enumerate}
+\end{enumerate}}
 
-\paragraph{Oplossingsdomein}
+\paragraph{Oplossingsdomein}{\color{purple!80!black}
 \begin{enumerate}
   \item In welke mate verschilt het totale tokenverbruik per geslaagde onderhoudstaak tussen de vier zoekbackends op dezelfde repositories en onder hetzelfde taalmodel?
   \item Welke invloed hebben de eigenschappen van de onderliggende indexlaag (granulariteit, determinisme tegenover benadering en het type datastructuur) op de verhouding tussen zoek-tokens en bestandslees-tokens?
   \item Blijft de slaagkans van de exacte trigram-index en de vectorsearch binnen een aanvaardbare marge ten opzichte van live grep?
   \item Hoe weegt de offline opbouwkost van de voorgebouwde indexen (rekentijd, schijfgebruik en aantal embedding-aanroepen) op tegen de bespaarde runtime-tokens?
   \item Verschilt de optimale volgorde van de zoekbackends tussen een klein monolithisch project en een groter modulair project, en welke projectkenmerken verklaren dat verschil?
-\end{enumerate}
+\end{enumerate}}
 
 \section{State-of-the-art}%
 \label{sec:state-of-the-art}
 
-Hoewel deelaspecten van code-retrieval reeds uitgebreid zijn onderzocht waaronder in de overzichtsstudie van \textcite{sun2023surveysourcecodesearch} ontbreekt een gecontroleerde vergelijking die rechtstreeks bruikbaar is voor een modulaire agentarchitectuur. \textcite{bhola2026codeisntmemorystructural} evalueren het in- en uitschakelen van een structurele index binnen één agentopstelling, maar hun index combineert tekstueel, semantisch en call-graph zoeken in één geheel, terwijl hun vergelijking met grep op een andere agent-harness draait. \textcite{liu2026codexgraphbridginglargelanguage} koppelen daarnaast taalmodellen aan codegrafen zonder een vergelijking met eenvoudigere lexicale indexen, terwijl \textcite{li2026tokeneconomizerexperiencedrivenblackboxcost} tokencontrol benaderen via een black-box runtime-controller zonder de onderliggende zoekindex te isoleren.
+Hoewel deelaspecten van code-retrieval reeds uitgebreid zijn onderzocht, waaronder in de overzichtsstudie van \textcite{sun2023surveysourcecodesearch}, ontbreekt een gecontroleerde vergelijking die rechtstreeks bruikbaar is voor een modulaire agentarchitectuur. \textcite{bhola2026codeisntmemorystructural} evalueren het in- en uitschakelen van een structurele index binnen één agentopstelling, maar hun index combineert tekstueel, semantisch en call-graph zoeken in één geheel, terwijl hun vergelijking met grep op een andere agent-harness draait. \textcite{liu2026codexgraphbridginglargelanguage} koppelen daarnaast taalmodellen aan codegrafen zonder een vergelijking met eenvoudigere lexicale indexen, terwijl \textcite{li2026tokeneconomizerexperiencedrivenblackboxcost} tokencontrol benaderen via een black-box runtime-controller zonder de onderliggende zoekindex te isoleren.
 
 Andere recente studies, zoals die van \textcite{bellam2026structuraltoolshelpsmall} en het onderzoek naar \emph{Embeddings vs.~Grep} \autocite{xue2026embeddingsvsgreprethinking}, vergelijken lexicale en vectorgebaseerde zoekmethoden voornamelijk op lokalisatie-accuraatheid, zonder het volledige tokenverbruik per afgeronde onderhoudstaak te berekenen. \textcite{yang2026skipcompressorcodingagents} analyseren daarnaast het effect van contextcompressie ten opzichte van het inlezen van volledige bestanden, maar vergelijken geen onderliggende zoekbackends. Deze afweging is echter niet nieuw: al vóór de opkomst van codeeragents toonde de CodeSearchNet-benchmark \autocite{husain2020codesearchnetchallengeevaluatingstate} dat semantische zoekmethoden lexicale matching niet automatisch overtreffen, legde CodeBERT \autocite{feng2020codebertpretrainedmodelprogramming} de grondslag voor code-embeddings, en steunden retrieval-in-agents op de Retrieval-Augmented Generation-lijn \autocite{lewis2021retrievalaugmentedgenerationknowledgeintensivenlp} met actief, iteratief her-retrieven \autocite{jiang2023activeretrievalaugmentedgeneration}. Waar die klassieke studies accuraatheid of recall maten, herkadert deze bachelorproef diezelfde lexicale-tegenover-semantische afweging rondom het concreet meetbaar tokenverbruik per afgeronde onderhoudstaak.
 

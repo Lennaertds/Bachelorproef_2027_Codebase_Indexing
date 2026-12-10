@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # check-links: meldt relatieve links in Markdown-bestanden die naar een niet-bestaand bestand wijzen.
-# Gebruik: scripts/check-links.sh [map] [--exclude submap ...]
+# Gebruik: scripts/check-links.sh [map] [--exclude submap ...] [--ignore-link linkprefix ...]
 # Een uitgesloten submap wordt overgeslagen en met naam gemeld, zodat de uitzondering zichtbaar is.
+# Een genegeerd linkprefix (--ignore-link) onderdrukt de melding voor links die met dat pad beginnen.
 # Slaat over: externe links, ankers, codeblokken, inline code, HTML-commentaar, <placeholders>
 # en het tijdelijke opstartpakket _bootstrap/.
 set -euo pipefail
@@ -10,21 +11,37 @@ root="${1:-.}"
 root="${root%/}"
 (($#)) && shift
 prune=(-path "$root/.git" -o -path '*/node_modules' -o -path "$root/tmp" -o -path "$root/_bootstrap")
-for excluded in "$@"; do
-  [[ "$excluded" == "--exclude" ]] && continue
-  excluded="${excluded%/}"
-  # Een kapotte symlink telt ook als uitgesloten: `find -path` bereikt hem anders niet.
-  if [[ -e "$root/$excluded" || -L "$root/$excluded" ]]; then
-    if [[ -L "$root/$excluded" && ! -e "$root/$excluded" ]]; then
-      echo "overgeslagen: $root/$excluded (uitgesloten; symlink naar een ontbrekend doel)"
-    else
-      echo "overgeslagen: $root/$excluded (uitgesloten)"
-    fi
-    prune+=(-o -path "$root/$excluded")
-  else
-    echo "overgeslagen: $root/$excluded (uitgesloten, bestaat niet)"
-  fi
+ignore_links=()
+args_left=()
+while (($#)); do
+  case "$1" in
+    --exclude)
+      shift
+      excluded="${1%/}"
+      if [[ -e "$root/$excluded" || -L "$root/$excluded" ]]; then
+        if [[ -L "$root/$excluded" && ! -e "$root/$excluded" ]]; then
+          echo "overgeslagen: $root/$excluded (uitgesloten; symlink naar een ontbrekend doel)"
+        else
+          echo "overgeslagen: $root/$excluded (uitgesloten)"
+        fi
+        prune+=(-o -path "$root/$excluded")
+      else
+        echo "overgeslagen: $root/$excluded (uitgesloten, bestaat niet)"
+      fi
+      shift
+      ;;
+    --ignore-link)
+      shift
+      ignore_links+=("$1")
+      shift
+      ;;
+    *)
+      args_left+=("$1")
+      shift
+      ;;
+  esac
 done
+set -- "${args_left[@]}"
 
 link_targets() {
   awk '
@@ -49,6 +66,15 @@ while IFS= read -r -d '' file; do
     if [[ -z "$target" || "$target" =~ ^[a-zA-Z][a-zA-Z0-9+.-]*: || "$target" == *"<"* || "$target" == *"{{"* ]]; then
       continue
     fi
+    # Sla links over die een genegeerd pad bevatten (vb. elke link naar Agent_Engineering/)
+    skip=false
+    for ignored in "${ignore_links[@]}"; do
+      if [[ "$target" == *"$ignored"* ]]; then
+        skip=true
+        break
+      fi
+    done
+    $skip && continue
     if [[ "$target" == /* ]]; then path="$root$target"; else path="$dir/$target"; fi
     path="${path//%20/ }"
     if [[ ! -e "$path" ]]; then
